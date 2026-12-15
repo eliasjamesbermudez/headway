@@ -71,9 +71,13 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 ## Open questions
 
 1. How long does a train stay available by number after it departs, and how fresh are its estimates? (v1 depends on this)
+   - 2026-12-15 log: hours. 1607 stayed in `getTrainStopList` about 8 hours after departure; trains that left late morning were still there at 6 PM. Enough for "My ride."
 2. When do Hoboken track numbers appear?
+   - 2026-12-15 log: about an hour before departure for evening trains (59 to 67 min). Midday trains already had tracks when the log started, 2 to 4+ hours out.
 3. How accurate are the delays?
+   - 2026-12-15 log, Hillsdale: on the two late trains (1630, 1632), NJ Transit's board time was 4 to 5 min off; ours was within a minute. Their board's countdown text ("in 5 Min") did reflect the delay; the clock time didn't. At Hoboken, the recorded departure always equals the schedule, so the log can't judge Hoboken departures.
 4. How quickly do cancellations show up?
+   - No cancellations yet. One anomaly: 1607 left Hoboken's board at 9:18 AM, 39 min before its 9:57 departure, with its stop list already marked departed. Unexplained; possibly a cancellation NJ Transit doesn't label.
 
 ## Working style
 
