@@ -72,6 +72,13 @@ export function arrivalStatus({ estimated, scheduledDeparture }) {
   return { time: clock(expected), was: late ? clock(planned) : null };
 }
 
+// "Track 10", or nothing when the track tells the rider nothing: stations with
+// one platform report "Single", and some tracks aren't posted yet.
+export function trackText(track) {
+  const value = (track ?? "").trim();
+  return value && value.toLowerCase() !== "single" ? `Track ${value}` : "";
+}
+
 // "Updated 20 sec ago", and whether it's over 1 minute old.
 export function ageText(fetchedAt, now = Date.now()) {
   const ageMs = Math.max(0, now - Date.parse(fetchedAt));

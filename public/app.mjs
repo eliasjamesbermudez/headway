@@ -1,7 +1,7 @@
 // The "My trains" screen. Asks our server for the trip and draws it.
 // Display rules live in format.mjs, which has tests; this file only draws.
 
-import { departureStatus, arrivalStatus, ageText } from "./format.mjs";
+import { departureStatus, arrivalStatus, ageText, trackText } from "./format.mjs";
 
 const REFRESH_MS = 30 * 1000;
 const ROUTE_KEY = "pascack.route"; // the usual route, saved on this phone
@@ -80,7 +80,8 @@ function drawTrain(train, toName) {
   top.append(el("span", `status ${kind}`, dep.label));
 
   const sub = el("div", "row sub");
-  sub.append(el("span", "", `#${train.trainId} · Track ${train.track || "TBD"}`));
+  const track = trackText(train.track);
+  sub.append(el("span", "", track ? `#${train.trainId} · ${track}` : `#${train.trainId}`));
   const arrives = el("span", "", `${toName} `);
   arrives.append(timeWithStrike(arr, ""));
   sub.append(arrives);

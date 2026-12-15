@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { departureStatus, arrivalStatus, ageText } from "../public/format.mjs";
+import { departureStatus, arrivalStatus, ageText, trackText } from "../public/format.mjs";
 
 const at = (time) => `14-Dec-2026 ${time}`;
 
@@ -101,4 +101,11 @@ test("data age reads in seconds, then minutes, and is stale after 1 minute", () 
   assert.deepEqual(ageText(fetched, plus(60)), { text: "Updated 1 min ago", stale: false });
   assert.deepEqual(ageText(fetched, plus(61)), { text: "Updated 1 min ago", stale: true });
   assert.deepEqual(ageText(fetched, plus(600)), { text: "Updated 10 min ago", stale: true });
+});
+
+test("track shows when it's useful, and hides 'Single' or a blank", () => {
+  assert.equal(trackText("10"), "Track 10"); // seen live from Hoboken 2026-12-14, not in a saved sample
+  assert.equal(trackText("Single"), ""); // real: Hillsdale, one platform
+  assert.equal(trackText(""), ""); // not posted yet
+  assert.equal(trackText(undefined), "");
 });
