@@ -44,7 +44,7 @@ Not in v1: buses, other lines, accounts, maps, notifications, ticketing.
 - Docs: https://developer.njtransit.com/registration/files/NJTRANSIT_RailData_API_V2_1.pdf
 - Terms: https://developer.njtransit.com/terms/
 - All calls are POST with form data. Use the test environment first.
-- Stations: Hillsdale `HD`, Hoboken `HB`, Secaucus Upper Level `SE`. Line: `PV`.
+- Stations: Hillsdale `HD`, Hoboken `HB`, Secaucus Lower Level `TS` (Pascack Valley stops here; NY Penn trains use Upper Level `SE`). Line: `PV`.
 
 | Endpoint | Use | Daily limit |
 |---|---|---|
@@ -75,6 +75,7 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 - Explain new concepts briefly in plain language as they come up.
 - Never ask for credentials in chat, and never print or read out `.env`.
 - No em dashes in copy or docs.
+- Don't ask whether to stop or keep going. Keep moving to the next step; EJ will say when he's done.
 
 ## Status
 

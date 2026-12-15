@@ -1,0 +1,293 @@
+{
+  "source": "getTrainSchedule station=HD, 2026-12-14-20-03",
+  "trains": [
+    {
+      "TRAIN_ID": "1641",
+      "DESTINATION": "Spring Valley",
+      "STOPS": [
+        {
+          "STATION_2CHAR": "HB",
+          "STATIONNAME": "Hoboken",
+          "DEPARTED": "YES"
+        },
+        {
+          "STATION_2CHAR": "TS",
+          "STATIONNAME": "Secaucus Lower Lvl",
+          "DEPARTED": "YES"
+        },
+        {
+          "STATION_2CHAR": "WR",
+          "STATIONNAME": "Wood Ridge",
+          "DEPARTED": "YES"
+        },
+        {
+          "STATION_2CHAR": "TE",
+          "STATIONNAME": "Teterboro",
+          "DEPARTED": "YES"
+        },
+        {
+          "STATION_2CHAR": "EX",
+          "STATIONNAME": "Essex Street",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "AS",
+          "STATIONNAME": "Anderson Street",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "NH",
+          "STATIONNAME": "New Bridge Landing",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "RG",
+          "STATIONNAME": "River Edge",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "OD",
+          "STATIONNAME": "Oradell",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "EN",
+          "STATIONNAME": "Emerson",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "WW",
+          "STATIONNAME": "Westwood",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "HD",
+          "STATIONNAME": "Hillsdale",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "WL",
+          "STATIONNAME": "Woodcliff Lake",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "PV",
+          "STATIONNAME": "Park Ridge",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "ZM",
+          "STATIONNAME": "Montvale",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "PQ",
+          "STATIONNAME": "Pearl River",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "NN",
+          "STATIONNAME": "Nanuet",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "SV",
+          "STATIONNAME": "Spring Valley",
+          "DEPARTED": "NO"
+        }
+      ]
+    },
+    {
+      "TRAIN_ID": "1643",
+      "DESTINATION": "Spring Valley",
+      "STOPS": [
+        {
+          "STATION_2CHAR": "HB",
+          "STATIONNAME": "Hoboken",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "TS",
+          "STATIONNAME": "Secaucus Lower Lvl",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "WR",
+          "STATIONNAME": "Wood Ridge",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "TE",
+          "STATIONNAME": "Teterboro",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "EX",
+          "STATIONNAME": "Essex Street",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "AS",
+          "STATIONNAME": "Anderson Street",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "NH",
+          "STATIONNAME": "New Bridge Landing",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "RG",
+          "STATIONNAME": "River Edge",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "OD",
+          "STATIONNAME": "Oradell",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "EN",
+          "STATIONNAME": "Emerson",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "WW",
+          "STATIONNAME": "Westwood",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "HD",
+          "STATIONNAME": "Hillsdale",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "WL",
+          "STATIONNAME": "Woodcliff Lake",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "PV",
+          "STATIONNAME": "Park Ridge",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "ZM",
+          "STATIONNAME": "Montvale",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "PQ",
+          "STATIONNAME": "Pearl River",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "NN",
+          "STATIONNAME": "Nanuet",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "SV",
+          "STATIONNAME": "Spring Valley",
+          "DEPARTED": "NO"
+        }
+      ]
+    },
+    {
+      "TRAIN_ID": "1634",
+      "DESTINATION": "Hoboken -SEC",
+      "STOPS": [
+        {
+          "STATION_2CHAR": "SV",
+          "STATIONNAME": "Spring Valley",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "NN",
+          "STATIONNAME": "Nanuet",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "PQ",
+          "STATIONNAME": "Pearl River",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "ZM",
+          "STATIONNAME": "Montvale",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "PV",
+          "STATIONNAME": "Park Ridge",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "WL",
+          "STATIONNAME": "Woodcliff Lake",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "HD",
+          "STATIONNAME": "Hillsdale",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "WW",
+          "STATIONNAME": "Westwood",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "EN",
+          "STATIONNAME": "Emerson",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "OD",
+          "STATIONNAME": "Oradell",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "RG",
+          "STATIONNAME": "River Edge",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "NH",
+          "STATIONNAME": "New Bridge Landing",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "AS",
+          "STATIONNAME": "Anderson Street",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "EX",
+          "STATIONNAME": "Essex Street",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "TE",
+          "STATIONNAME": "Teterboro",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "WR",
+          "STATIONNAME": "Wood Ridge",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "TS",
+          "STATIONNAME": "Secaucus Lower Lvl",
+          "DEPARTED": "NO"
+        },
+        {
+          "STATION_2CHAR": "HB",
+          "STATIONNAME": "Hoboken",
+          "DEPARTED": "NO"
+        }
+      ]
+    }
+  ]
+}
