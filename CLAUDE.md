@@ -33,6 +33,8 @@ Not in v1: buses, other lines, accounts, maps, notifications, ticketing.
 
 - Secaucus transfers to and from NY Penn, including "will I make my connection?" Keep route and ride logic able to hold more than one train leg, but don't build it yet.
 - "Leave by" time, from a one-time "minutes to my station" setting.
+- Workflow: a hook that enforces checks (tests pass, reviewer ran) before commits, once we know which checks should be rules and which can stay habits.
+- Workflow: once there's a second project, move a generic reviewer to `~/.claude/agents/` and keep project rules in each CLAUDE.md.
 
 ## Proposed approach (not final)
 
@@ -85,4 +87,5 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 - 2026-12-14: `scripts/fetch-board.mjs` prints a station's board and saves raw JSON to `samples/`. Hillsdale's live board matched the NJ Transit app exactly, so the test environment serves live data. Findings: Hillsdale's track is always "Single"; destination text is unreliable for filtering ("Hoboken -SEC"); status is free text, so use scheduled time plus `SEC_LATE`.
 - 2026-12-14: Route filter done in `src/route.mjs` (`servesRoute`, `trainsForRoute`), 10 tests passing against real Hillsdale trains. First review by a separate agent: no bugs; fixed a repeated-station edge case and logged decision 5. Workflow shift: Claude implements, EJ specs and reviews.
 - 2026-12-14: Saved the reviewer as `.claude/agents/reviewer.md` (decision 6). Run it before each commit.
-- Next: start "My trains": fetch the board, filter to the route, hide departed trains.
+- 2026-12-14: "My trains" logic done in `src/my-trains.mjs` (21 tests). First run of the saved reviewer caught a real bug (wrong arrival stop on a looping route) and one false finding; fixed the bug, logged decision 7.
+- Next: a small server endpoint that fetches the right station board and returns `myTrains`, with data age.

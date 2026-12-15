@@ -37,3 +37,9 @@ Short records of real choices: what we picked, what else we considered, and why.
 **Chose:** A project agent in `.claude/agents/reviewer.md` reviews each change before it's committed. It reads the diff, runs the tests, checks the code against real API data, and reports. It never edits.
 **Alternatives:** Ad hoc review prompts each time; Claude reviewing its own code in the same conversation; no review.
 **Why:** A reviewer that didn't write the code doesn't share the author's blind spots. Its first run found a real edge case the tests missed. Saving it as a file means every review checks the same rules, and the checklist lives in the repo where anyone can read and change it.
+
+## 7. "My trains" uses the starting station's board, sorted by schedule (2026-12-14)
+
+**Chose:** The list is built from the board of the station you're leaving from, and refuses any other board. Trains are sorted by scheduled departure. A missing delay is shown as unknown, never as on time.
+**Alternatives:** Use one board for both directions; sort by estimated departure; treat a missing delay as zero.
+**Why:** A board's times, track, and delay are for its own station, so Hillsdale's board can't answer a trip from Hoboken, and quietly trying would show wrong times. Pascack Valley trains can't pass each other, so scheduled order is also actual order, and it doesn't reshuffle as estimates change. Filling in zero would present our guess as NJ Transit's data.
