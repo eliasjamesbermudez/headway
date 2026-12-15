@@ -1,0 +1,27 @@
+# Decisions
+
+Short records of real choices: what we picked, what else we considered, and why. Newest last.
+
+## 1. Station to station, not door to door (2026-12-08)
+
+**Chose:** The app starts and ends at stations. How you get to the station is up to you.
+**Alternatives:** Address-based trip planning like the NJ Transit app and Google Maps.
+**Why:** Walking directions add steps without helping a commuter who knows their own station. Leaving them out keeps v1 to two screens. A "leave by" time from a one-time "minutes to my station" setting may come later.
+
+## 2. Mobile web app plus a small server (2026-12-08)
+
+**Chose:** A web app you add to your home screen, backed by our own server.
+**Alternatives:** A native iOS app; a web page that calls NJ Transit directly.
+**Why:** NJ Transit's terms require that apps get data from the developer's server, never NJ Transit's, and the server keeps credentials off the phone. Web skips the App Store. The tradeoff is no Live Activities or true home screen widgets.
+
+## 3. Save and reuse the API token (2026-12-14)
+
+**Chose:** Log in once, save the token to a local file, reuse it for up to 20 hours, and log in again only if NJ Transit rejects it.
+**Alternatives:** Log in on every request; check the token with `isValidToken` first.
+**Why:** NJ Transit allows only 10 logins a day, and `isValidToken` counts against the same limit. Trying the saved token and retrying once on rejection costs nothing extra.
+
+## 4. Node.js with no dependencies, for now (2026-12-14)
+
+**Chose:** Plain Node 24 using its built-in `fetch`, `FormData`, and `.env` support.
+**Alternatives:** Python; Node with libraries such as axios and dotenv.
+**Why:** Server and web app can share one language. Node 24 handles everything so far without extra packages, so there's less to install, update, and explain. We'll add libraries when they clearly earn their place.

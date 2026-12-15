@@ -1,0 +1,83 @@
+# Pascack (working name)
+
+A personal train app for EJ's trip on NJ Transit's Pascack Valley Line: Hillsdale to Hoboken and back.
+
+Goals:
+1. Something EJ actually uses every day.
+2. EJ understands how it works well enough to explain any part of it.
+3. A portfolio piece for EJ's resume and LinkedIn: a real problem, a working app, and a clear story of how he built it with AI. It may later open to other riders with their own commutes.
+
+Not a business. But build as if others will read the repo and use the app: clean public history, a good README, decisions written down.
+
+## Portfolio guardrails
+
+- Routes are settings, never hardcoded, so other commutes can be added later.
+- Log each real decision in `docs/decisions.md`: what we chose, the alternatives, and why. These double as interview talking points.
+- Commit in small, readable steps with clear messages.
+- Public-facing name and copy must not use NJ Transit logos or imply the app is official.
+
+## Problems to solve
+
+1. Once a train departs, the NJ Transit app makes it hard to get back to its stop list and arrival estimates.
+2. Setting and finding your usual route is buried in the trip planner.
+3. Door-to-door planning adds noise. Getting to the station is the rider's business.
+
+## v1
+
+1. **My trains:** opens on the usual route. Next few departures with track and delay. One tap flips direction.
+2. **My ride:** tap "I'm on this one" to pin a train. Shows its stops, which have passed, and the estimated arrival at yours. Survives closing and reopening the app.
+
+Not in v1: buses, other lines, accounts, maps, notifications, ticketing.
+
+## Later
+
+- Secaucus transfers to and from NY Penn, including "will I make my connection?" Keep route and ride logic able to hold more than one train leg, but don't build it yet.
+- "Leave by" time, from a one-time "minutes to my station" setting.
+
+## Proposed approach (not final)
+
+- Mobile web app added to the home screen, plus a small server that calls NJ Transit and holds the credentials.
+- Stack and hosting undecided. Choose after the first live API test.
+
+## NJ Transit API
+
+- Docs: https://developer.njtransit.com/registration/files/NJTRANSIT_RailData_API_V2_1.pdf
+- Terms: https://developer.njtransit.com/terms/
+- All calls are POST with form data. Use the test environment first.
+- Stations: Hillsdale `HD`, Hoboken `HB`, Secaucus Upper Level `SE`. Line: `PV`.
+
+| Endpoint | Use | Daily limit |
+|---|---|---|
+| `getToken` | Log in. Save and reuse the token. | 10 |
+| `getTrainSchedule19Rec` | Next 19 trains at a station, optional line filter | 40,000 for live data |
+| `getTrainStopList` | One train's stops by train number, with estimated arrival and departed flag | not stated separately |
+| `getStationSchedule` | 27-hour schedule. Fetch once nightly. | 5 |
+
+The board lists trains by station, not by trip. Confirm a train stops at the destination before showing it.
+
+### Rules
+
+- The app must get data from our server, never directly from NJ Transit.
+- Show data age. Over 1 minute old needs a "may not be real time" notice.
+- Show NJ Transit's data as-is. Label any predictions as ours.
+- No NJ Transit logos, and don't imply the app is official or the data is guaranteed accurate.
+
+## Open questions
+
+1. How long does a train stay available by number after it departs, and how fresh are its estimates? (v1 depends on this)
+2. When do Hoboken track numbers appear?
+3. How accurate are the delays?
+4. How quickly do cancellations show up?
+
+## Working style
+
+- Small steps, one at a time. EJ writes selected pieces; Claude guides, reviews, and handles boilerplate.
+- Explain new concepts briefly in plain language as they come up.
+- Never ask for credentials in chat, and never print or read out `.env`.
+- No em dashes in copy or docs.
+
+## Status
+
+- 2026-12-08: Registered for NJ Transit API access.
+- 2026-12-14: Test credentials in `.env`. `src/njt.mjs` logs in, saves the token to `.token.json` (gitignored), and retries once if it's rejected. `scripts/check-login.mjs` passes against the test API. Node 24, no dependencies. Run scripts with `node --env-file=.env <file>`.
+- Next: print Hillsdale's departure board, then EJ writes the Hillsdale to Hoboken filter.
