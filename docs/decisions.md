@@ -31,3 +31,9 @@ Short records of real choices: what we picked, what else we considered, and why.
 **Chose:** `servesRoute` keeps a train if it stops at your station and later at your destination. Nothing else.
 **Alternatives:** Also drop trains that have already left your station, and stops marked drop-off only.
 **Why:** Keeping it to one rule makes it easy to test and reuse for any route. Hiding departed trains belongs to the "My trains" board step, which knows the current time. The API's pickup and drop-off fields were empty in every stop sampled so far; recheck once there's more data.
+
+## 6. A saved reviewer agent checks every change (2026-12-14)
+
+**Chose:** A project agent in `.claude/agents/reviewer.md` reviews each change before it's committed. It reads the diff, runs the tests, checks the code against real API data, and reports. It never edits.
+**Alternatives:** Ad hoc review prompts each time; Claude reviewing its own code in the same conversation; no review.
+**Why:** A reviewer that didn't write the code doesn't share the author's blind spots. Its first run found a real edge case the tests missed. Saving it as a file means every review checks the same rules, and the checklist lives in the repo where anyone can read and change it.
