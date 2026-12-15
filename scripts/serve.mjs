@@ -13,12 +13,14 @@
 import { networkInterfaces } from "node:os";
 import { call } from "../src/njt.mjs";
 import { createApp, listen } from "../src/server.mjs";
+import { savedStations } from "../src/stations.mjs";
 
 const port = Number(process.env.PORT) || 3000;
 const host = process.argv.includes("--tailscale") ? tailscaleAddress() : "127.0.0.1";
 
 const app = createApp({
   fetchBoard: (station) => call("getTrainSchedule", { station }), // board with stop lists
+  stations: savedStations(), // from data/stations.json
 });
 await listen(app, port, host);
 console.log(`Pascack server on http://${host}:${port}`);

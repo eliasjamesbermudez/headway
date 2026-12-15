@@ -124,7 +124,7 @@ function draw() {
   if (problem) app.append(el("div", "notice", problem));
 
   if (current.trains.length === 0) {
-    app.append(el("p", "empty", "No upcoming trains for this trip."));
+    app.append(el("p", "empty", "No upcoming trains between these stations. Check that both are on the same line."));
   } else {
     const list = el("ol");
     for (const train of current.trains) list.append(drawTrain(train, current.toName));
@@ -143,27 +143,51 @@ function changeTripLink() {
   return link;
 }
 
-function drawSetup() {
-  app.replaceChildren(el("h1", "", "Set your usual trip"));
+// Pick the usual trip from two dropdowns of NJ Transit station names.
+async function drawSetup() {
+  app.replaceChildren(el("h1", "", "Set your usual trip"), el("p", "", "Loading stations…"));
+  let stations;
+  try {
+    const res = await fetch("/api/stations");
+    ({ stations } = await res.json());
+    if (!res.ok || !stations?.length) throw new Error();
+  } catch {
+    const retry = el("button", "change", "Try again");
+    retry.onclick = drawSetup;
+    app.replaceChildren(el("h1", "", "Set your usual trip"), el("p", "notice", "Couldn't load the station list."), retry);
+    return;
+  }
+
+  const current = usualRoute(); // pre-select the trip being changed, if any
   const form = el("form");
-  const from = el("input");
-  from.placeholder = "Starting station code, like HD";
-  const to = el("input");
-  to.placeholder = "Destination code, like HB";
+  const from = stationPicker("From", stations, current?.from);
+  const to = stationPicker("To", stations, current?.to);
   const save = el("button", "", "Save");
   save.type = "submit";
-  form.append(from, to, save);
-  const error = el("p", "notice", "Use two different 2-character station codes, like HD and HB.");
+  const error = el("p", "notice", "Pick two different stations.");
   error.hidden = true;
+  form.append(from.label, to.label, save);
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (!saveRoute(from.value, to.value)) {
+    if (!saveRoute(from.select.value, to.select.value)) {
       error.hidden = false;
       return;
     }
     start();
   };
-  app.append(form, error);
+  app.replaceChildren(el("h1", "", "Set your usual trip"), form, error);
+}
+
+function stationPicker(labelText, stations, selected) {
+  const label = el("label", "picker", labelText);
+  const select = el("select");
+  select.append(Object.assign(el("option", "", "Choose a station"), { value: "", disabled: true }));
+  for (const { code, name } of stations) {
+    select.append(Object.assign(el("option", "", name), { value: code }));
+  }
+  select.value = stations.some((s) => s.code === selected) ? selected : "";
+  label.append(select);
+  return { label, select };
 }
 
 function start() {

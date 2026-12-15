@@ -33,7 +33,6 @@ Not in v1: buses, other lines, accounts, maps, notifications, ticketing.
 
 - Secaucus transfers to and from NY Penn, including "will I make my connection?" Keep route and ride logic able to hold more than one train leg, but don't build it yet.
 - "Leave by" time, from a one-time "minutes to my station" setting.
-- A full station list from NJ Transit, so the server can reject unknown station codes and the app can offer station names in settings.
 - Workflow: a hook that enforces checks (tests pass, reviewer ran) before commits, once we know which checks should be rules and which can stay habits.
 - Workflow: once there's a second project, move a generic reviewer to `~/.claude/agents/` and keep project rules in each CLAUDE.md.
 
@@ -54,6 +53,7 @@ Not in v1: buses, other lines, accounts, maps, notifications, ticketing.
 | `getToken` | Log in. Save and reuse the token. | 10 |
 | `getTrainSchedule19Rec` | Next 19 trains at a station, optional line filter | 40,000 for live data |
 | `getTrainStopList` | One train's stops by train number, with estimated arrival and departed flag | not stated separately |
+| `getStationList` | Every rail station's code and name. Saved to `data/stations.json` by hand. | not stated |
 | `getStationSchedule` | 27-hour schedule. Fetch once nightly. | 5 |
 
 The board lists trains by station, not by trip. Confirm a train stops at the destination before showing it.
@@ -92,4 +92,5 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 - 2026-12-14: Server done (`src/server.mjs`, run with `scripts/serve.mjs`), 33 tests, verified against the live API. Hoboken tracks showed 45+ minutes ahead (partial answer to open question 2). Delays can be negative (early). Logged decision 8.
 - 2026-12-14: "My trains" screen done (`public/`), served at http://localhost:3000. 50 tests. Reviewer caught a misread of NJ Transit's stop times that showed on-time trains as early at long stops; fixed and logged as decision 9.
 - 2026-12-14: Runs on EJ's Mac, reached from his phone over Tailscale (`scripts/serve.mjs --tailscale`, decision 10). Hosting elsewhere deferred.
+- 2026-12-14: Trip setup uses station-name dropdowns from a saved NJ Transit station list (`data/stations.json`, decision 11). First phone use worked live.
 - Next: EJ uses it on real commutes; then "My ride."

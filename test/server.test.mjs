@@ -32,10 +32,16 @@ function fakeClock(start = "2026-12-14T20:03:00Z") {
   return { now: () => t, advance: (seconds) => (t += seconds * 1000) };
 }
 
+const stations = [
+  { code: "HD", name: "Hillsdale" },
+  { code: "HB", name: "Hoboken" },
+  { code: "SV", name: "Spring Valley" },
+];
+
 function setup() {
   const njt = fakeNJT();
   const clock = fakeClock();
-  const app = createApp({ fetchBoard: njt.fetchBoard, now: clock.now });
+  const app = createApp({ fetchBoard: njt.fetchBoard, now: clock.now, stations });
   const ask = (from, to) => app.handle(`/api/my-trains?from=${from}&to=${to}`);
   return { njt, clock, app, ask };
 }
@@ -131,7 +137,7 @@ test("after a failure, it waits 30 seconds before calling NJ Transit again", asy
 
 test("a board for the wrong station is treated as a failed fetch, not kept", async () => {
   const clock = fakeClock();
-  const app = createApp({ fetchBoard: async () => hoboken, now: clock.now }); // always Hoboken's
+  const app = createApp({ fetchBoard: async () => hoboken, now: clock.now, stations }); // always Hoboken's
   const res = await app.handle("/api/my-trains?from=HD&to=HB");
   assert.equal(res.status, 502);
 });
@@ -144,11 +150,25 @@ test("a missing or invalid station gets a clear error", async () => {
     await app.handle("/api/my-trains?from=HD"), // no destination
     await ask("hillsdale", "HB"), // not a 2-character code
     await ask("HD", "HD"), // same station twice
+    await ask("HD", "ZZ"), // looks like a code, but no such station
   ]) {
     assert.equal(res.status, 400);
     assert.ok(res.body.error);
   }
   assert.deepEqual(njt.calls, []); // bad requests never reach NJ Transit
+});
+
+test("the app can get the station list for its dropdowns", async () => {
+  const { njt, app } = setup();
+  const res = await app.handle("/api/stations");
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.stations, stations);
+  assert.deepEqual(njt.calls, []); // served from the saved list, no NJ Transit call
+});
+
+test("an unknown station names the code in the error", async () => {
+  const { ask } = setup();
+  assert.match((await ask("ZZ", "HB")).body.error, /Unknown station: ZZ/);
 });
 
 test("an unknown address gets not found", async () => {

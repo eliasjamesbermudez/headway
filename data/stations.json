@@ -1,0 +1,694 @@
+[
+  {
+    "code": "AM",
+    "name": "Aberdeen-Matawan"
+  },
+  {
+    "code": "AB",
+    "name": "Absecon"
+  },
+  {
+    "code": "AZ",
+    "name": "Allendale"
+  },
+  {
+    "code": "AH",
+    "name": "Allenhurst"
+  },
+  {
+    "code": "AS",
+    "name": "Anderson Street"
+  },
+  {
+    "code": "AN",
+    "name": "Annandale"
+  },
+  {
+    "code": "AP",
+    "name": "Asbury Park"
+  },
+  {
+    "code": "AO",
+    "name": "Atco"
+  },
+  {
+    "code": "AC",
+    "name": "Atlantic City Rail Terminal"
+  },
+  {
+    "code": "AV",
+    "name": "Avenel"
+  },
+  {
+    "code": "BL",
+    "name": "Baltimore Station"
+  },
+  {
+    "code": "BI",
+    "name": "Basking Ridge"
+  },
+  {
+    "code": "BH",
+    "name": "Bay Head"
+  },
+  {
+    "code": "MC",
+    "name": "Bay Street"
+  },
+  {
+    "code": "BS",
+    "name": "Belmar"
+  },
+  {
+    "code": "BY",
+    "name": "Berkeley Heights"
+  },
+  {
+    "code": "BV",
+    "name": "Bernardsville"
+  },
+  {
+    "code": "BM",
+    "name": "Bloomfield"
+  },
+  {
+    "code": "BN",
+    "name": "Boonton"
+  },
+  {
+    "code": "BK",
+    "name": "Bound Brook"
+  },
+  {
+    "code": "BB",
+    "name": "Bradley Beach"
+  },
+  {
+    "code": "BU",
+    "name": "Brick Church"
+  },
+  {
+    "code": "BW",
+    "name": "Bridgewater"
+  },
+  {
+    "code": "BF",
+    "name": "Broadway Fair Lawn"
+  },
+  {
+    "code": "BA",
+    "name": "BWI Thurgood Marshall Airport"
+  },
+  {
+    "code": "CB",
+    "name": "Campbell Hall"
+  },
+  {
+    "code": "CM",
+    "name": "Chatham"
+  },
+  {
+    "code": "CY",
+    "name": "Cherry Hill"
+  },
+  {
+    "code": "IF",
+    "name": "Clifton"
+  },
+  {
+    "code": "CN",
+    "name": "Convent Station"
+  },
+  {
+    "code": "XC",
+    "name": "Cranford"
+  },
+  {
+    "code": "DL",
+    "name": "Delawanna"
+  },
+  {
+    "code": "DV",
+    "name": "Denville"
+  },
+  {
+    "code": "DO",
+    "name": "Dover"
+  },
+  {
+    "code": "DN",
+    "name": "Dunellen"
+  },
+  {
+    "code": "EO",
+    "name": "East Orange"
+  },
+  {
+    "code": "ED",
+    "name": "Edison"
+  },
+  {
+    "code": "EH",
+    "name": "Egg Harbor City"
+  },
+  {
+    "code": "EL",
+    "name": "Elberon"
+  },
+  {
+    "code": "EZ",
+    "name": "Elizabeth"
+  },
+  {
+    "code": "EN",
+    "name": "Emerson"
+  },
+  {
+    "code": "EX",
+    "name": "Essex Street"
+  },
+  {
+    "code": "FW",
+    "name": "Fanwood"
+  },
+  {
+    "code": "FH",
+    "name": "Far Hills"
+  },
+  {
+    "code": "GD",
+    "name": "Garfield"
+  },
+  {
+    "code": "GW",
+    "name": "Garwood"
+  },
+  {
+    "code": "GI",
+    "name": "Gillette"
+  },
+  {
+    "code": "GL",
+    "name": "Gladstone"
+  },
+  {
+    "code": "GG",
+    "name": "Glen Ridge"
+  },
+  {
+    "code": "GK",
+    "name": "Glen Rock Boro Hall"
+  },
+  {
+    "code": "RS",
+    "name": "Glen Rock Main Line"
+  },
+  {
+    "code": "HQ",
+    "name": "Hackettstown"
+  },
+  {
+    "code": "HL",
+    "name": "Hamilton"
+  },
+  {
+    "code": "HN",
+    "name": "Hammonton"
+  },
+  {
+    "code": "RM",
+    "name": "Harriman"
+  },
+  {
+    "code": "HW",
+    "name": "Hawthorne"
+  },
+  {
+    "code": "HZ",
+    "name": "Hazlet"
+  },
+  {
+    "code": "HG",
+    "name": "High Bridge"
+  },
+  {
+    "code": "HI",
+    "name": "Highland Avenue"
+  },
+  {
+    "code": "HD",
+    "name": "Hillsdale"
+  },
+  {
+    "code": "HB",
+    "name": "Hoboken"
+  },
+  {
+    "code": "UF",
+    "name": "Hohokus"
+  },
+  {
+    "code": "JA",
+    "name": "Jersey Avenue"
+  },
+  {
+    "code": "HP",
+    "name": "Lake Hopatcong"
+  },
+  {
+    "code": "ON",
+    "name": "Lebanon"
+  },
+  {
+    "code": "LP",
+    "name": "Lincoln Park"
+  },
+  {
+    "code": "LI",
+    "name": "Linden"
+  },
+  {
+    "code": "LW",
+    "name": "Lindenwold"
+  },
+  {
+    "code": "FA",
+    "name": "Little Falls"
+  },
+  {
+    "code": "LS",
+    "name": "Little Silver"
+  },
+  {
+    "code": "LB",
+    "name": "Long Branch"
+  },
+  {
+    "code": "LN",
+    "name": "Lyndhurst"
+  },
+  {
+    "code": "LY",
+    "name": "Lyons"
+  },
+  {
+    "code": "MA",
+    "name": "Madison"
+  },
+  {
+    "code": "MZ",
+    "name": "Mahwah"
+  },
+  {
+    "code": "SQ",
+    "name": "Manasquan"
+  },
+  {
+    "code": "MW",
+    "name": "Maplewood"
+  },
+  {
+    "code": "XU",
+    "name": "Meadowlands"
+  },
+  {
+    "code": "MP",
+    "name": "Metropark"
+  },
+  {
+    "code": "MU",
+    "name": "Metuchen"
+  },
+  {
+    "code": "MI",
+    "name": "Middletown NJ"
+  },
+  {
+    "code": "MD",
+    "name": "Middletown NY"
+  },
+  {
+    "code": "MB",
+    "name": "Millburn"
+  },
+  {
+    "code": "GO",
+    "name": "Millington"
+  },
+  {
+    "code": "MK",
+    "name": "Monmouth Park"
+  },
+  {
+    "code": "HS",
+    "name": "Montclair Heights"
+  },
+  {
+    "code": "UV",
+    "name": "Montclair State U"
+  },
+  {
+    "code": "ZM",
+    "name": "Montvale"
+  },
+  {
+    "code": "MX",
+    "name": "Morris Plains"
+  },
+  {
+    "code": "MR",
+    "name": "Morristown"
+  },
+  {
+    "code": "HV",
+    "name": "Mount Arlington"
+  },
+  {
+    "code": "OL",
+    "name": "Mount Olive"
+  },
+  {
+    "code": "TB",
+    "name": "Mount Tabor"
+  },
+  {
+    "code": "MS",
+    "name": "Mountain Avenue"
+  },
+  {
+    "code": "ML",
+    "name": "Mountain Lakes"
+  },
+  {
+    "code": "MT",
+    "name": "Mountain Station"
+  },
+  {
+    "code": "MV",
+    "name": "Mountain View"
+  },
+  {
+    "code": "MH",
+    "name": "Murray Hill"
+  },
+  {
+    "code": "NN",
+    "name": "Nanuet"
+  },
+  {
+    "code": "NT",
+    "name": "Netcong"
+  },
+  {
+    "code": "NE",
+    "name": "Netherwood"
+  },
+  {
+    "code": "NH",
+    "name": "New Bridge Landing"
+  },
+  {
+    "code": "NB",
+    "name": "New Brunswick"
+  },
+  {
+    "code": "NC",
+    "name": "New Carrollton Station"
+  },
+  {
+    "code": "NV",
+    "name": "New Providence"
+  },
+  {
+    "code": "NY",
+    "name": "New York Penn Station"
+  },
+  {
+    "code": "NA",
+    "name": "Newark Airport"
+  },
+  {
+    "code": "ND",
+    "name": "Newark Broad Street"
+  },
+  {
+    "code": "NP",
+    "name": "Newark Penn Station"
+  },
+  {
+    "code": "OR",
+    "name": "North Branch"
+  },
+  {
+    "code": "NZ",
+    "name": "North Elizabeth"
+  },
+  {
+    "code": "NF",
+    "name": "North Philadelphia"
+  },
+  {
+    "code": "OD",
+    "name": "Oradell"
+  },
+  {
+    "code": "OG",
+    "name": "Orange"
+  },
+  {
+    "code": "OS",
+    "name": "Otisville"
+  },
+  {
+    "code": "PV",
+    "name": "Park Ridge"
+  },
+  {
+    "code": "PS",
+    "name": "Passaic"
+  },
+  {
+    "code": "RN",
+    "name": "Paterson"
+  },
+  {
+    "code": "PC",
+    "name": "Peapack"
+  },
+  {
+    "code": "PQ",
+    "name": "Pearl River"
+  },
+  {
+    "code": "PN",
+    "name": "Pennsauken"
+  },
+  {
+    "code": "PE",
+    "name": "Perth Amboy"
+  },
+  {
+    "code": "PH",
+    "name": "Philadelphia"
+  },
+  {
+    "code": "PF",
+    "name": "Plainfield"
+  },
+  {
+    "code": "PL",
+    "name": "Plauderville"
+  },
+  {
+    "code": "PP",
+    "name": "Point Pleasant Beach"
+  },
+  {
+    "code": "PO",
+    "name": "Port Jervis"
+  },
+  {
+    "code": "PR",
+    "name": "Princeton"
+  },
+  {
+    "code": "PJ",
+    "name": "Princeton Junction"
+  },
+  {
+    "code": "FZ",
+    "name": "Radburn Fair Lawn"
+  },
+  {
+    "code": "RH",
+    "name": "Rahway"
+  },
+  {
+    "code": "RY",
+    "name": "Ramsey Main St"
+  },
+  {
+    "code": "17",
+    "name": "Ramsey Route 17"
+  },
+  {
+    "code": "RA",
+    "name": "Raritan"
+  },
+  {
+    "code": "RB",
+    "name": "Red Bank"
+  },
+  {
+    "code": "RW",
+    "name": "Ridgewood"
+  },
+  {
+    "code": "RG",
+    "name": "River Edge"
+  },
+  {
+    "code": "RL",
+    "name": "Roselle Park"
+  },
+  {
+    "code": "RF",
+    "name": "Rutherford"
+  },
+  {
+    "code": "CW",
+    "name": "Salisbury Mills-Cornwall"
+  },
+  {
+    "code": "SC",
+    "name": "Secaucus Concourse"
+  },
+  {
+    "code": "TS",
+    "name": "Secaucus Lower Lvl"
+  },
+  {
+    "code": "SE",
+    "name": "Secaucus Upper Lvl"
+  },
+  {
+    "code": "RT",
+    "name": "Short Hills"
+  },
+  {
+    "code": "XG",
+    "name": "Sloatsburg"
+  },
+  {
+    "code": "SM",
+    "name": "Somerville"
+  },
+  {
+    "code": "CH",
+    "name": "South Amboy"
+  },
+  {
+    "code": "SO",
+    "name": "South Orange"
+  },
+  {
+    "code": "LA",
+    "name": "Spring Lake"
+  },
+  {
+    "code": "SV",
+    "name": "Spring Valley"
+  },
+  {
+    "code": "SG",
+    "name": "Stirling"
+  },
+  {
+    "code": "SF",
+    "name": "Suffern"
+  },
+  {
+    "code": "ST",
+    "name": "Summit"
+  },
+  {
+    "code": "TE",
+    "name": "Teterboro"
+  },
+  {
+    "code": "TO",
+    "name": "Towaco"
+  },
+  {
+    "code": "TR",
+    "name": "Trenton"
+  },
+  {
+    "code": "TC",
+    "name": "Tuxedo"
+  },
+  {
+    "code": "US",
+    "name": "Union"
+  },
+  {
+    "code": "UM",
+    "name": "Upper Montclair"
+  },
+  {
+    "code": "WK",
+    "name": "Waldwick"
+  },
+  {
+    "code": "WA",
+    "name": "Walnut Street"
+  },
+  {
+    "code": "WS",
+    "name": "Washington Station"
+  },
+  {
+    "code": "WG",
+    "name": "Watchung Avenue"
+  },
+  {
+    "code": "WT",
+    "name": "Watsessing Avenue"
+  },
+  {
+    "code": "23",
+    "name": "Wayne-Route 23"
+  },
+  {
+    "code": "WM",
+    "name": "Wesmont"
+  },
+  {
+    "code": "WF",
+    "name": "Westfield"
+  },
+  {
+    "code": "WW",
+    "name": "Westwood"
+  },
+  {
+    "code": "WH",
+    "name": "White House"
+  },
+  {
+    "code": "WI",
+    "name": "Wilmington Station"
+  },
+  {
+    "code": "WR",
+    "name": "Wood Ridge"
+  },
+  {
+    "code": "WB",
+    "name": "Woodbridge"
+  },
+  {
+    "code": "WL",
+    "name": "Woodcliff Lake"
+  }
+]

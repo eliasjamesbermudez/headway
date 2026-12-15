@@ -9,8 +9,11 @@ const STATION_CODE = /^[A-Z0-9]{2}$/; // NJ Transit's 2-character codes, like HD
 const REUSE_MS = 30 * 1000;
 
 // The request handler: all the rules, no networking.
-// `fetchBoard` and `now` are passed in so tests can use fakes.
-export function createApp({ fetchBoard, now = Date.now }) {
+// `fetchBoard`, `now`, and `stations` are passed in so tests can use fakes.
+// `stations` is [{ code, name }], from src/stations.mjs.
+export function createApp({ fetchBoard, now = Date.now, stations = [] }) {
+  if (!stations.length) throw new Error("createApp needs the station list (see src/stations.mjs)");
+  const known = new Set(stations.map((s) => s.code));
   const boards = new Map(); // station -> { board, fetchedAt }: last good board
   const failedAt = new Map(); // station -> time of the last failed fetch
 
@@ -50,6 +53,7 @@ export function createApp({ fetchBoard, now = Date.now }) {
   return {
     async handle(url) {
       const { pathname, searchParams } = new URL(url, "http://localhost");
+      if (pathname === "/api/stations") return reply(200, { stations });
       if (pathname !== "/api/my-trains") return reply(404, { error: "Not found" });
 
       const from = searchParams.get("from");
@@ -58,6 +62,9 @@ export function createApp({ fetchBoard, now = Date.now }) {
         return reply(400, { error: "Give two station codes, like ?from=HD&to=HB" });
       }
       if (from === to) return reply(400, { error: "Starting station and destination are the same" });
+      for (const code of [from, to]) {
+        if (!known.has(code)) return reply(400, { error: `Unknown station: ${code}` });
+      }
 
       const result = await getBoard(from);
       if (!result) return reply(502, { error: "Couldn't reach NJ Transit. Try again in a minute." });

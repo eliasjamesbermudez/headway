@@ -62,3 +62,9 @@ Short records of real choices: what we picked, what else we considered, and why.
 **Chose:** The server runs on EJ's Mac and listens only on its Tailscale address. EJ's phone reaches it over Tailscale, a free private network linking his own devices.
 **Alternatives:** A paid always-on host such as Railway or Fly.io (about $5 a month); a free host that sleeps when idle; serverless such as Cloudflare Workers; a Claude artifact.
 **Why:** It costs nothing and needs no code changes beyond choosing where to listen, so the screen gets tested on real commutes first. Only EJ's devices can reach it, so it needs no login of its own. An artifact can't work: it runs only on the phone, so it would have to call NJ Transit directly with the credentials in the page, which breaks their terms. Sleeping hosts take up to a minute to wake, too slow on a platform. The catch is that the Mac must be on and awake. Cloudflare Workers is the free next step if the app sticks; only the server's thin web wrapper and token storage would change.
+
+## 11. Station names from a saved list, picked from dropdowns (2026-12-14)
+
+**Chose:** NJ Transit's station list (173 stations) is fetched once by `scripts/fetch-stations.mjs` and saved in `data/stations.json`. The trip setup uses two dropdowns of station names, and the server rejects codes not on the list.
+**Alternatives:** Typing station codes; fetching the list from NJ Transit on every server start or request.
+**Why:** Codes like HD are a bad experience for riders. Stations almost never change, so a saved list costs no daily API calls, works when NJ Transit is down, and is in the repo for anyone to see. Names are NJ Transit's as-is, abbreviations included ("Secaucus Lower Lvl").
