@@ -80,4 +80,5 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 
 - 2026-12-08: Registered for NJ Transit API access.
 - 2026-12-14: Test credentials in `.env`. `src/njt.mjs` logs in, saves the token to `.token.json` (gitignored), and retries once if it's rejected. `scripts/check-login.mjs` passes against the test API. Node 24, no dependencies. Run scripts with `node --env-file=.env <file>`.
-- Next: print Hillsdale's departure board, then EJ writes the Hillsdale to Hoboken filter.
+- 2026-12-14: `scripts/fetch-board.mjs` prints a station's board and saves raw JSON to `samples/`. Hillsdale's live board matched the NJ Transit app exactly, so the test environment serves live data. Findings: Hillsdale's track is always "Single"; destination text is unreliable for filtering ("Hoboken -SEC"); status is free text, so use scheduled time plus `SEC_LATE`.
+- Next: fetch a board with stops (`getTrainSchedule`), then EJ writes the route filter: keep a train if the origin comes before the destination in its stop list.

@@ -8,3 +8,6 @@
 
 node_modules/
 .DS_Store
+
+# Raw API snapshots (curated fixtures go in test/fixtures/)
+samples/
