@@ -1,0 +1,21 @@
+# Runs the test suite on GitHub for every push and pull request.
+# A green check or red X appears next to each commit. No secrets needed:
+# the tests use saved NJ Transit data and never call the live API.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test
