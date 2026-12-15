@@ -38,6 +38,18 @@ test("missing stop data means no, not a crash", () => {
   assert.equal(servesRoute({ TRAIN_ID: "9999", STOPS: null }, "HD", "HB"), false);
 });
 
+test("missing or empty stop lists mean no", () => {
+  assert.equal(servesRoute({ TRAIN_ID: "9998" }, "HD", "HB"), false);
+  assert.equal(servesRoute({ TRAIN_ID: "9997", STOPS: [] }, "HD", "HB"), false);
+});
+
+test("a station that appears before and after the origin still counts", () => {
+  // Made-up loop route: B, A, B. Pascack Valley doesn't do this, but other lines might.
+  const stop = (code) => ({ STATION_2CHAR: code });
+  const loop = { TRAIN_ID: "9996", STOPS: [stop("BB"), stop("AA"), stop("BB")] };
+  assert.equal(servesRoute(loop, "AA", "BB"), true);
+});
+
 test("the same station twice is not a trip", () => {
   assert.equal(servesRoute(train("1634"), "HD", "HD"), false);
 });

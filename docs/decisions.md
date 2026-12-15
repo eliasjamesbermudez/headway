@@ -25,3 +25,9 @@ Short records of real choices: what we picked, what else we considered, and why.
 **Chose:** Plain Node 24 using its built-in `fetch`, `FormData`, and `.env` support.
 **Alternatives:** Python; Node with libraries such as axios and dotenv.
 **Why:** Server and web app can share one language. Node 24 handles everything so far without extra packages, so there's less to install, update, and explain. We'll add libraries when they clearly earn their place.
+
+## 5. The route filter only checks stop order (2026-12-14)
+
+**Chose:** `servesRoute` keeps a train if it stops at your station and later at your destination. Nothing else.
+**Alternatives:** Also drop trains that have already left your station, and stops marked drop-off only.
+**Why:** Keeping it to one rule makes it easy to test and reuse for any route. Hiding departed trains belongs to the "My trains" board step, which knows the current time. The API's pickup and drop-off fields were empty in every stop sampled so far; recheck once there's more data.

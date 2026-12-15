@@ -15,12 +15,16 @@
 //   }
 // STOPS is in travel order, first stop to last. It can be null.
 
-// YOUR TURN: return true if `train` serves the trip from `from` to `to`.
+// True if `train` stops at `from` and then at `to`, in that order.
 export function servesRoute(train, from, to) {
-  throw new Error("Not written yet");
+  const stops = train.STOPS ?? []; // no stop data: treat as no stops
+  const fromAt = stops.findIndex((s) => s.STATION_2CHAR === from);
+  if (fromAt < 0) return false; // findIndex gives -1 for "not found"
+  // Look for `to` only after `from`, so a route that passes a station twice still works.
+  return stops.some((s, i) => i > fromAt && s.STATION_2CHAR === to);
 }
 
-// YOUR TURN: return only the trains that serve the trip.
+// Only the trains that serve the trip, in board order.
 export function trainsForRoute(trains, from, to) {
-  throw new Error("Not written yet");
+  return trains.filter((train) => servesRoute(train, from, to));
 }

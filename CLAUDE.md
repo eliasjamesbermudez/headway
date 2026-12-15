@@ -71,7 +71,8 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 
 ## Working style
 
-- Small steps, one at a time. EJ writes selected pieces; Claude guides, reviews, and handles boilerplate.
+- The learning goal is running an AI software engineering workflow end to end, not writing code by hand. EJ defines behavior (as plain-language tests) and reviews; Claude implements. Name the workflow practice each step shows (spec, tests, review, CI) and how it maps to a real engineering team.
+- Small steps, one at a time. Reveal plans and explanations a step at a time, not all at once.
 - Explain new concepts briefly in plain language as they come up.
 - Never ask for credentials in chat, and never print or read out `.env`.
 - No em dashes in copy or docs.
@@ -82,4 +83,5 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 - 2026-12-08: Registered for NJ Transit API access.
 - 2026-12-14: Test credentials in `.env`. `src/njt.mjs` logs in, saves the token to `.token.json` (gitignored), and retries once if it's rejected. `scripts/check-login.mjs` passes against the test API. Node 24, no dependencies. Run scripts with `node --env-file=.env <file>`.
 - 2026-12-14: `scripts/fetch-board.mjs` prints a station's board and saves raw JSON to `samples/`. Hillsdale's live board matched the NJ Transit app exactly, so the test environment serves live data. Findings: Hillsdale's track is always "Single"; destination text is unreliable for filtering ("Hoboken -SEC"); status is free text, so use scheduled time plus `SEC_LATE`.
-- Next: fetch a board with stops (`getTrainSchedule`), then EJ writes the route filter: keep a train if the origin comes before the destination in its stop list.
+- 2026-12-14: Route filter done in `src/route.mjs` (`servesRoute`, `trainsForRoute`), 10 tests passing against real Hillsdale trains. First review by a separate agent: no bugs; fixed a repeated-station edge case and logged decision 5. Workflow shift: Claude implements, EJ specs and reviews.
+- Next: save a reusable reviewer agent in `.claude/agents/`, then start "My trains": fetch the board, filter to the route, hide departed trains.
