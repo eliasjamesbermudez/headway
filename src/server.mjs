@@ -2,6 +2,7 @@
 // Spec: test/server.test.mjs
 
 import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
 import { myTrains } from "./my-trains.mjs";
 
 const STATION_CODE = /^[A-Z0-9]{2}$/; // NJ Transit's 2-character codes, like HD
@@ -64,6 +65,8 @@ export function createApp({ fetchBoard, now = Date.now }) {
       return reply(200, {
         from,
         to,
+        fromName: result.board.STATIONNAME ?? from,
+        toName: stationName(result.board, to),
         fetchedAt: new Date(result.fetchedAt).toISOString(),
         trains: myTrains(result.board, from, to),
         ...(result.notice && { notice: result.notice }),
@@ -72,8 +75,34 @@ export function createApp({ fetchBoard, now = Date.now }) {
   };
 }
 
+// A station's name, from any stop list on the board that includes it.
+function stationName(board, code) {
+  for (const train of board.ITEMS ?? []) {
+    const stop = (train.STOPS ?? []).find((s) => s.STATION_2CHAR === code);
+    if (stop?.STATIONNAME) return stop.STATIONNAME;
+  }
+  return code;
+}
+
 function reply(status, body) {
   return { status, body };
+}
+
+// The screen's files. Only these names are served, so no request can reach
+// anything else on disk.
+const PAGES = {
+  "/": ["index.html", "text/html"],
+  "/app.mjs": ["app.mjs", "text/javascript"],
+  "/format.mjs": ["format.mjs", "text/javascript"],
+};
+async function sendPage(req, res) {
+  const page = PAGES[new URL(req.url, "http://localhost").pathname];
+  if (!page) return false;
+  const [file, type] = page;
+  const content = await readFile(new URL(`../public/${file}`, import.meta.url));
+  res.writeHead(200, { "Content-Type": `${type}; charset=utf-8` });
+  res.end(content);
+  return true;
 }
 
 // The web wrapper: connects the handler to HTTP. Kept thin on purpose.
@@ -84,6 +113,7 @@ export function listen(app, port, host = "127.0.0.1") {
     let status = 500;
     let body = { error: "Something went wrong" };
     try {
+      if (req.method === "GET" && (await sendPage(req, res))) return;
       if (req.method === "GET") ({ status, body } = await app.handle(req.url));
       else ({ status, body } = reply(405, { error: "Only GET is supported" }));
     } catch (err) {

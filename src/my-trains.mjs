@@ -2,6 +2,7 @@
 // Spec: test/my-trains.test.mjs
 
 import { servesRoute } from "./route.mjs";
+import { timeValue } from "../public/format.mjs";
 
 const SHOW = 4;
 
@@ -15,15 +16,20 @@ export function myTrains(board, from, to) {
     .filter((train) => servesRoute(train, from, to))
     .filter((train) => train.STOPS[fromIndex(train, from)].DEPARTED !== "YES")
     // Scheduled order, not estimated: trains on this line can't pass each other.
-    .sort((a, b) => sortKey(a.SCHED_DEP_DATE) - sortKey(b.SCHED_DEP_DATE))
+    .sort((a, b) => timeValue(a.SCHED_DEP_DATE) - timeValue(b.SCHED_DEP_DATE))
     .slice(0, SHOW)
-    .map((train) => ({
-      trainId: train.TRAIN_ID,
-      departs: train.SCHED_DEP_DATE,
-      secondsLate: delay(train.SEC_LATE),
-      track: train.TRACK,
-      arrives: destinationStop(train, from, to).TIME,
-    }));
+    .map((train) => {
+      const end = destinationStop(train, from, to);
+      // In NJ Transit's stop list, TIME looks like the estimated arrival and
+      // DEP_TIME like the scheduled departure (not documented; inferred from data,
+      // see decision 9). There is no scheduled arrival field.
+      return {
+        trainId: train.TRAIN_ID,
+        track: train.TRACK,
+        departs: { scheduled: train.SCHED_DEP_DATE, secondsLate: delay(train.SEC_LATE) },
+        arrives: { estimated: end.TIME, scheduledDeparture: end.DEP_TIME },
+      };
+    });
 }
 
 // servesRoute already confirmed both stations are on the list, in order.
@@ -43,17 +49,4 @@ function delay(secLate) {
   if (secLate === undefined || secLate === null || secLate === "") return null;
   const seconds = Number(secLate);
   return Number.isFinite(seconds) ? seconds : null;
-}
-
-// NJ Transit times look like "14-Dec-2026 09:38:30 PM". Turn one into a number
-// that sorts in time order. Only used for sorting, never shown.
-// Treats Eastern time as UTC, so the repeated 1 AM hour when clocks fall back
-// could sort out of order. Rare enough to accept for now.
-const MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";
-function sortKey(time) {
-  const m = /^(\d+)-(\w{3})-(\d{4}) (\d+):(\d+):(\d+) (AM|PM)$/.exec(time ?? "");
-  if (!m) return Infinity; // unreadable time: put it last
-  const [, day, mon, year, hour, min, sec, ampm] = m;
-  const hour24 = (Number(hour) % 12) + (ampm === "PM" ? 12 : 0);
-  return Date.UTC(year, MONTHS.indexOf(mon) / 3, day, hour24, min, sec);
 }

@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createApp } from "../src/server.mjs";
+import { createApp, listen } from "../src/server.mjs";
 
 const hillsdale = JSON.parse(
   readFileSync(new URL("./fixtures/hillsdale-board-2026-12-14.json", import.meta.url), "utf8"),
@@ -49,6 +49,13 @@ test("asking for a trip returns the My trains list", async () => {
     res.body.trains.map((t) => t.trainId),
     ["1634", "1636"],
   );
+});
+
+test("the answer includes station names for the header", async () => {
+  const { ask } = setup();
+  const res = await ask("HD", "HB");
+  assert.equal(res.body.fromName, "Hillsdale");
+  assert.equal(res.body.toName, "Hoboken");
 });
 
 // Rule 2.
@@ -147,6 +154,28 @@ test("a missing or invalid station gets a clear error", async () => {
 test("an unknown address gets not found", async () => {
   const { app } = setup();
   assert.equal((await app.handle("/api/nope")).status, 404);
+});
+
+test("a destination missing from every stop list shows its code as the name", async () => {
+  const { ask } = setup();
+  const res = await ask("HB", "HD"); // the fake Hoboken board has no trains
+  assert.equal(res.body.toName, "HD");
+});
+
+test("the web server sends the screen's files and nothing else from disk", async () => {
+  const { app } = setup();
+  const server = await listen(app, 0); // 0: any free port
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await fetch(`${base}/`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /<title>My trains<\/title>/);
+    for (const path of ["/src/njt.mjs", "/../.env", "/%2e%2e/.env", "/public/app.mjs", "/.token.json"]) {
+      assert.equal((await fetch(`${base}${path}`)).status, 404, path);
+    }
+  } finally {
+    server.close();
+  }
 });
 
 // Rule 7.

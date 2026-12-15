@@ -90,4 +90,5 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 - 2026-12-14: Saved the reviewer as `.claude/agents/reviewer.md` (decision 6). Run it before each commit.
 - 2026-12-14: "My trains" logic done in `src/my-trains.mjs` (21 tests). First run of the saved reviewer caught a real bug (wrong arrival stop on a looping route) and one false finding; fixed the bug, logged decision 7.
 - 2026-12-14: Server done (`src/server.mjs`, run with `scripts/serve.mjs`), 33 tests, verified against the live API. Hoboken tracks showed 45+ minutes ahead (partial answer to open question 2). Delays can be negative (early). Logged decision 8.
-- Next: the "My trains" phone screen, served by this server.
+- 2026-12-14: "My trains" screen done (`public/`), served at http://localhost:3000. 49 tests. Reviewer caught a misread of NJ Transit's stop times that showed on-time trains as early at long stops; fixed and logged as decision 9.
+- Next: get it on EJ's phone (host the server), then "My ride."

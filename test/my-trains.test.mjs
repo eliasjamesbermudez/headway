@@ -26,7 +26,8 @@ function train({ id, departs, late = "0", leftStation = false, southbound = true
     TRACK: "Single",
     STOPS: route.map((code, i) => ({
       STATION_2CHAR: code,
-      TIME: `arrives ${code} on train ${id}`, // stands in for NJ Transit's estimate
+      TIME: `estimate ${code} on train ${id}`, // stands in for NJ Transit's estimate
+      DEP_TIME: `schedule ${code} on train ${id}`, // stands in for the scheduled time
       DEPARTED: i === 0 && leftStation ? "YES" : "NO",
     })),
   };
@@ -39,14 +40,27 @@ test("shows only trains from my station to my destination", () => {
 });
 
 // Rule 5: what each train shows.
-test("each train shows number, scheduled departure, delay, track, and arrival", () => {
+test("each train shows number, track, departure with delay, and arrival", () => {
   const [first] = myTrains(hillsdale, "HD", "HB");
   assert.deepEqual(first, {
     trainId: "1634",
-    departs: "14-Dec-2026 09:38:30 PM", // scheduled, at Hillsdale
-    secondsLate: 0,
     track: "Single",
-    arrives: "14-Dec-2026 10:32:00 PM", // NJ Transit's estimate, at Hoboken
+    departs: { scheduled: "14-Dec-2026 09:38:30 PM", secondsLate: 0 }, // Hillsdale
+    arrives: {
+      estimated: "14-Dec-2026 10:32:00 PM", // Hoboken
+      scheduledDeparture: "14-Dec-2026 10:32:00 PM",
+    },
+  });
+});
+
+test("a late train shows how late it is at both ends, from NJ Transit's own times", () => {
+  // Real: 1641 was running about 10 minutes late, Hillsdale to Spring Valley.
+  const [late] = myTrains(hillsdale, "HD", "SV");
+  assert.equal(late.trainId, "1641");
+  assert.deepEqual(late.departs, { scheduled: "14-Dec-2026 08:18:30 PM", secondsLate: 585 });
+  assert.deepEqual(late.arrives, {
+    estimated: "14-Dec-2026 08:50:57 PM",
+    scheduledDeparture: "14-Dec-2026 08:40:00 PM",
   });
 });
 
@@ -54,8 +68,11 @@ test("each train shows number, scheduled departure, delay, track, and arrival", 
 test("delay and arrival are NJ Transit's numbers, unchanged", () => {
   const late = train({ id: "1", departs: "14-Dec-2026 08:18:30 PM", late: "585" });
   const [shown] = myTrains(board("HD", [late]), "HD", "HB");
-  assert.equal(shown.secondsLate, 585);
-  assert.equal(shown.arrives, "arrives HB on train 1");
+  assert.deepEqual(shown.departs, { scheduled: "14-Dec-2026 08:18:30 PM", secondsLate: 585 });
+  assert.deepEqual(shown.arrives, {
+    estimated: "estimate HB on train 1",
+    scheduledDeparture: "schedule HB on train 1",
+  });
 });
 
 test("a missing delay shows as unknown, not on time", () => {
@@ -63,7 +80,7 @@ test("a missing delay shows as unknown, not on time", () => {
     const t = train({ id: "1", departs: "14-Dec-2026 08:00:00 PM" });
     t.SEC_LATE = late;
     const [shown] = myTrains(board("HD", [t]), "HD", "HB");
-    assert.equal(shown.secondsLate, null, `SEC_LATE = ${JSON.stringify(late)}`);
+    assert.equal(shown.departs.secondsLate, null, `SEC_LATE = ${JSON.stringify(late)}`);
   }
 });
 
@@ -81,7 +98,7 @@ test("on a route that passes my destination twice, arrival is the stop after min
     ],
   };
   const [shown] = myTrains(board("HD", [loop]), "HD", "HB");
-  assert.equal(shown.arrives, "later HB");
+  assert.equal(shown.arrives.estimated, "later HB");
 });
 
 // Rule 2.
