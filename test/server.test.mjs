@@ -192,6 +192,14 @@ test("a broken alert log never breaks the answer", async () => {
   assert.equal((await app.handle("/api/my-trains?from=HD&to=HB")).status, 200);
 });
 
+test("the accuracy log shares boards with the app instead of fetching again", async () => {
+  const { njt, app, ask } = setup();
+  await ask("HD", "HB");
+  const shared = await app.board("HD");
+  assert.equal(shared.board.STATION_2CHAR, "HD");
+  assert.deepEqual(njt.calls, ["HD"]); // one fetch for both
+});
+
 test("the app can get the station list for its dropdowns", async () => {
   const { njt, app } = setup();
   const res = await app.handle("/api/stations");

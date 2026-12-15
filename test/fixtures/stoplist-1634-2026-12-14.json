@@ -1,0 +1,295 @@
+{
+  "TRAIN_ID": "1634",
+  "LINECODE": "PV",
+  "BACKCOLOR": "#A34F8B",
+  "FORECOLOR": "#FFFFFF",
+  "SHADOWCOLOR": "#000000",
+  "DESTINATION": "Hoboken",
+  "TRANSFERAT": "",
+  "STOPS": [
+    {
+      "STATION_2CHAR": "SV",
+      "STATIONNAME": "Spring Valley",
+      "TIME": "14-Dec-2026 09:13:30 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "Delayed",
+      "DEP_TIME": "14-Dec-2026 09:14:00 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:13:30 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "NN",
+      "STATIONNAME": "Nanuet",
+      "TIME": "14-Dec-2026 09:18:18 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:20:00 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:18:18 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "PQ",
+      "STATIONNAME": "Pearl River",
+      "TIME": "14-Dec-2026 09:33:57 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:28:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:33:57 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "ZM",
+      "STATIONNAME": "Montvale",
+      "TIME": "14-Dec-2026 09:35:37 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:31:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:35:37 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "PV",
+      "STATIONNAME": "Park Ridge",
+      "TIME": "14-Dec-2026 09:38:19 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:33:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:38:19 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "WL",
+      "STATIONNAME": "Woodcliff Lake",
+      "TIME": "14-Dec-2026 09:40:43 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:35:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:40:43 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "HD",
+      "STATIONNAME": "Hillsdale",
+      "TIME": "14-Dec-2026 09:43:44 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:38:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:43:44 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "WW",
+      "STATIONNAME": "Westwood",
+      "TIME": "14-Dec-2026 09:45:48 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:41:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:45:48 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "EN",
+      "STATIONNAME": "Emerson",
+      "TIME": "14-Dec-2026 09:49:26 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:44:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:49:26 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "OD",
+      "STATIONNAME": "Oradell",
+      "TIME": "14-Dec-2026 09:51:24 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:47:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:51:24 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "RG",
+      "STATIONNAME": "River Edge",
+      "TIME": "14-Dec-2026 09:55:02 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:50:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:55:02 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "NH",
+      "STATIONNAME": "New Bridge Landing",
+      "TIME": "14-Dec-2026 09:58:30 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:54:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 02:58:30 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "AS",
+      "STATIONNAME": "Anderson Street",
+      "TIME": "14-Dec-2026 10:00:45 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 09:57:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 03:00:45 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "EX",
+      "STATIONNAME": "Essex Street",
+      "TIME": "14-Dec-2026 10:03:49 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 10:00:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 03:03:49 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "TE",
+      "STATIONNAME": "Teterboro",
+      "TIME": "14-Dec-2026 10:06:14 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 10:03:30 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 03:06:14 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "WR",
+      "STATIONNAME": "Wood Ridge",
+      "TIME": "14-Dec-2026 10:10:47 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 10:10:00 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 03:10:47 AM",
+      "STOP_LINES": []
+    },
+    {
+      "STATION_2CHAR": "TS",
+      "STATIONNAME": "Secaucus Lower Lvl",
+      "TIME": "14-Dec-2026 10:21:22 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "YES",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 10:20:00 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 03:21:22 AM",
+      "STOP_LINES": [
+        {
+          "LINE_CODE": "BC",
+          "LINE_NAME": "Bergen County Line",
+          "LINE_COLOR": "#98A8BF"
+        },
+        {
+          "LINE_CODE": "GS",
+          "LINE_NAME": "Gladstone Branch",
+          "LINE_COLOR": "#A1D5AE"
+        },
+        {
+          "LINE_CODE": "MC",
+          "LINE_NAME": "MontClair-Boonton Line",
+          "LINE_COLOR": "#C36366"
+        },
+        {
+          "LINE_CODE": "ME",
+          "LINE_NAME": "ME Line",
+          "LINE_COLOR": "#00953B"
+        },
+        {
+          "LINE_CODE": "ML",
+          "LINE_NAME": "Main Line",
+          "LINE_COLOR": "#F2B826"
+        },
+        {
+          "LINE_CODE": "NC",
+          "LINE_NAME": "North Jersey Coast Line",
+          "LINE_COLOR": "#009CDB"
+        },
+        {
+          "LINE_CODE": "NE",
+          "LINE_NAME": "Northeast Corridor Line",
+          "LINE_COLOR": "#F7505E"
+        }
+      ]
+    },
+    {
+      "STATION_2CHAR": "HB",
+      "STATIONNAME": "Hoboken",
+      "TIME": "14-Dec-2026 10:32:20 PM",
+      "PICKUP": "",
+      "DROPOFF": "",
+      "DEPARTED": "NO",
+      "STOP_STATUS": "OnTime",
+      "DEP_TIME": "14-Dec-2026 10:32:00 PM",
+      "TIME_UTC_FORMAT": "15-Dec-2026 03:32:20 AM",
+      "STOP_LINES": [
+        {
+          "LINE_CODE": "BC",
+          "LINE_NAME": "Bergen County Line",
+          "LINE_COLOR": "#98A8BF"
+        },
+        {
+          "LINE_CODE": "GS",
+          "LINE_NAME": "Gladstone Branch",
+          "LINE_COLOR": "#A1D5AE"
+        },
+        {
+          "LINE_CODE": "MC",
+          "LINE_NAME": "MontClair-Boonton Line",
+          "LINE_COLOR": "#C36366"
+        },
+        {
+          "LINE_CODE": "ME",
+          "LINE_NAME": "ME Line",
+          "LINE_COLOR": "#00953B"
+        },
+        {
+          "LINE_CODE": "ML",
+          "LINE_NAME": "Main Line",
+          "LINE_COLOR": "#F2B826"
+        },
+        {
+          "LINE_CODE": "NC",
+          "LINE_NAME": "North Jersey Coast Line",
+          "LINE_COLOR": "#009CDB"
+        }
+      ]
+    }
+  ],
+  "CAPACITY": []
+}

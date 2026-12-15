@@ -23,7 +23,12 @@ async function post(method, fields) {
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) form.append(key, value);
 
-  const res = await fetch(`${config().baseUrl}/${method}`, { method: "POST", body: form });
+  // Give up after 20 seconds so a hung NJ Transit can't stall the server.
+  const res = await fetch(`${config().baseUrl}/${method}`, {
+    method: "POST",
+    body: form,
+    signal: AbortSignal.timeout(20_000),
+  });
   const text = await res.text();
   try {
     return JSON.parse(text);

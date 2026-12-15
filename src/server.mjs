@@ -58,6 +58,9 @@ export function createApp({ fetchBoard, now = Date.now, stations = [], onBoard =
   }
 
   return {
+    // The same 30-second shared board the app uses, for the accuracy log.
+    board: getBoard,
+
     async handle(url) {
       const { pathname, searchParams } = new URL(url, "http://localhost");
       if (pathname === "/api/stations") return reply(200, { stations });
