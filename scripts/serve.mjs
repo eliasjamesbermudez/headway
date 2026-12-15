@@ -25,7 +25,7 @@ const app = createApp({
   onBoard: logNewAlerts,
 });
 await listen(app, port, host);
-console.log(`Pascack server on http://${host}:${port}`);
+console.log(`Headway server on http://${host}:${port}`);
 
 // Save each alert the first time we see it to samples/alerts.jsonl (gitignored),
 // so the line matching can be checked against real alerts (decision 12).

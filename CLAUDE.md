@@ -1,4 +1,6 @@
-# Pascack (working name)
+# Headway
+
+Public repo: https://github.com/eliasjamesbermudez/headway (local folder is still `pascack`).
 
 A personal train app for EJ's trip on NJ Transit's Pascack Valley Line: Hillsdale to Hoboken and back.
 
@@ -33,6 +35,8 @@ Not in v1: buses, other lines, accounts, maps, notifications, ticketing.
 
 - Secaucus transfers to and from NY Penn, including "will I make my connection?" Keep route and ride logic able to hold more than one train leg, but don't build it yet.
 - "Leave by" time, from a one-time "minutes to my station" setting.
+- Accuracy log: during commute hours the server checks boards on its own and records what NJ Transit's board shows (scheduled time and STATUS text), what our screen shows, and when each train actually left. Answers open questions 1 to 4.
+- First train tomorrow: when the list is empty after the last train, say so and show the next morning's first train (from `getStationSchedule`), instead of the "same line" hint.
 - Workflow: a hook that enforces checks (tests pass, reviewer ran) before commits, once we know which checks should be rules and which can stay habits.
 - Workflow: once there's a second project, move a generic reviewer to `~/.claude/agents/` and keep project rules in each CLAUDE.md.
 
@@ -94,4 +98,5 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 - 2026-12-14: Runs on EJ's Mac, reached from his phone over Tailscale (`scripts/serve.mjs --tailscale`, decision 10). Hosting elsewhere deferred.
 - 2026-12-14: Trip setup uses station-name dropdowns from a saved NJ Transit station list (`data/stations.json`, decision 11). First phone use worked live.
 - 2026-12-14: NJ Transit alerts shown for the trip's lines (`src/alerts.mjs`, decision 12). Live check: NJ Transit's own stop list had 1634 at Hillsdale 9:43 while their board said 9:38 and "On time"; ours showed 9:44, 6 min late (open question 3: their delay figure was right).
-- Next: EJ uses it on real commutes; check `samples/alerts.jsonl` for Pascack Valley alert tags; then "My ride."
+- 2026-12-14: Public on GitHub as Headway, history rewritten to EJ's noreply email first. GitHub Actions runs the tests on every push. README (plain, standard) and MIT license added.
+- Next: build-story write-up; accuracy log; then "My ride." EJ spot-checks against NJ Transit's app; check `samples/alerts.jsonl` for Pascack Valley alert tags.
