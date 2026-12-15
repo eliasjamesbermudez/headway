@@ -93,4 +93,5 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 - 2026-12-14: "My trains" screen done (`public/`), served at http://localhost:3000. 50 tests. Reviewer caught a misread of NJ Transit's stop times that showed on-time trains as early at long stops; fixed and logged as decision 9.
 - 2026-12-14: Runs on EJ's Mac, reached from his phone over Tailscale (`scripts/serve.mjs --tailscale`, decision 10). Hosting elsewhere deferred.
 - 2026-12-14: Trip setup uses station-name dropdowns from a saved NJ Transit station list (`data/stations.json`, decision 11). First phone use worked live.
-- Next: EJ uses it on real commutes; then "My ride."
+- 2026-12-14: NJ Transit alerts shown for the trip's lines (`src/alerts.mjs`, decision 12). Live check: NJ Transit's own stop list had 1634 at Hillsdale 9:43 while their board said 9:38 and "On time"; ours showed 9:44, 6 min late (open question 3: their delay figure was right).
+- Next: EJ uses it on real commutes; check `samples/alerts.jsonl` for Pascack Valley alert tags; then "My ride."

@@ -4,6 +4,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { myTrains } from "./my-trains.mjs";
+import { routeAlerts } from "./alerts.mjs";
 
 const STATION_CODE = /^[A-Z0-9]{2}$/; // NJ Transit's 2-character codes, like HD
 const REUSE_MS = 30 * 1000;
@@ -11,7 +12,8 @@ const REUSE_MS = 30 * 1000;
 // The request handler: all the rules, no networking.
 // `fetchBoard`, `now`, and `stations` are passed in so tests can use fakes.
 // `stations` is [{ code, name }], from src/stations.mjs.
-export function createApp({ fetchBoard, now = Date.now, stations = [] }) {
+// `onBoard(station, board)` is called for each fresh board, for logging.
+export function createApp({ fetchBoard, now = Date.now, stations = [], onBoard = () => {} }) {
   if (!stations.length) throw new Error("createApp needs the station list (see src/stations.mjs)");
   const known = new Set(stations.map((s) => s.code));
   const boards = new Map(); // station -> { board, fetchedAt }: last good board
@@ -35,6 +37,11 @@ export function createApp({ fetchBoard, now = Date.now, stations = [] }) {
       const fresh = { board, fetchedAt: now() };
       boards.set(station, fresh);
       failedAt.delete(station);
+      try {
+        onBoard(station, board);
+      } catch (err) {
+        console.error(`onBoard failed: ${err.message}`); // logging must never break a request
+      }
       return fresh;
     } catch (err) {
       // Details go to the server log only. The app gets a plain message,
@@ -76,6 +83,7 @@ export function createApp({ fetchBoard, now = Date.now, stations = [] }) {
         toName: stationName(result.board, to),
         fetchedAt: new Date(result.fetchedAt).toISOString(),
         trains: myTrains(result.board, from, to),
+        alerts: routeAlerts(result.board, from, to, now()),
         ...(result.notice && { notice: result.notice }),
       });
     },

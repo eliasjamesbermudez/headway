@@ -11,6 +11,7 @@
 //   stop the server (Ctrl+C) and start it again.
 
 import { networkInterfaces } from "node:os";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { call } from "../src/njt.mjs";
 import { createApp, listen } from "../src/server.mjs";
 import { savedStations } from "../src/stations.mjs";
@@ -21,9 +22,31 @@ const host = process.argv.includes("--tailscale") ? tailscaleAddress() : "127.0.
 const app = createApp({
   fetchBoard: (station) => call("getTrainSchedule", { station }), // board with stop lists
   stations: savedStations(), // from data/stations.json
+  onBoard: logNewAlerts,
 });
 await listen(app, port, host);
 console.log(`Pascack server on http://${host}:${port}`);
+
+// Save each alert the first time we see it to samples/alerts.jsonl (gitignored),
+// so the line matching can be checked against real alerts (decision 12).
+const ALERT_LOG = new URL("../samples/alerts.jsonl", import.meta.url);
+const seenAlerts = new Set(
+  existsSync(ALERT_LOG) // remember alerts logged before a restart
+    ? readFileSync(ALERT_LOG, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line).MSG_ID)
+    : [],
+);
+function logNewAlerts(station, board) {
+  for (const msg of board.STATIONMSGS ?? []) {
+    if (!msg?.MSG_ID || seenAlerts.has(msg.MSG_ID)) continue;
+    seenAlerts.add(msg.MSG_ID);
+    const lines = [...new Set((board.ITEMS ?? []).map((t) => t.LINE))];
+    mkdirSync(new URL("../samples/", import.meta.url), { recursive: true });
+    appendFileSync(
+      ALERT_LOG,
+      JSON.stringify({ seenAt: new Date().toISOString(), station, boardLines: lines, ...msg }) + "\n",
+    );
+  }
+}
 
 // Tailscale gives each device an address from 100.64.0.0 to 100.127.255.255,
 // on a macOS network connection named utun<number>. Phone carriers and hotspots

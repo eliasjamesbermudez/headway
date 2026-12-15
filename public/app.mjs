@@ -1,7 +1,7 @@
 // The "My trains" screen. Asks our server for the trip and draws it.
 // Display rules live in format.mjs, which has tests; this file only draws.
 
-import { departureStatus, arrivalStatus, ageText, trackText } from "./format.mjs";
+import { departureStatus, arrivalStatus, ageText, trackText, postedText } from "./format.mjs";
 
 const REFRESH_MS = 30 * 1000;
 const ROUTE_KEY = "pascack.route"; // the usual route, saved on this phone
@@ -121,6 +121,7 @@ function draw() {
   app.append(ageLine);
   if (age.stale) app.append(el("div", "notice", "This data may not be real time."));
   if (current.notice) app.append(el("div", "notice", current.notice));
+  for (const alert of current.alerts ?? []) app.append(drawAlert(alert));
   if (problem) app.append(el("div", "notice", problem));
 
   if (current.trains.length === 0) {
@@ -131,6 +132,15 @@ function draw() {
     app.append(list);
   }
   app.append(changeTripLink());
+}
+
+// An NJ Transit alert, word for word, labeled as theirs.
+function drawAlert(alert) {
+  const box = el("div", "alert");
+  box.append(el("div", "alert-text", alert.text));
+  const posted = postedText(alert.posted);
+  box.append(el("div", "alert-meta", posted ? `NJ Transit alert · ${posted}` : "NJ Transit alert"));
+  return box;
 }
 
 function changeTripLink() {

@@ -158,6 +158,40 @@ test("a missing or invalid station gets a clear error", async () => {
   assert.deepEqual(njt.calls, []); // bad requests never reach NJ Transit
 });
 
+test("the answer includes the alerts for this trip", async () => {
+  const pvAlert = {
+    MSG_ID: "9", MSG_TEXT: "PASC trains are up to 15 minutes late.", MSG_LINE_SCOPE: "*Pascack Valley Line",
+    MSG_PUBDATE: "12/14/2026 2:55:00 PM", MSG_PUBDATE_UTC: "12/14/2026 7:55:00 PM", MSG_URL: "u",
+  };
+  const clock = fakeClock();
+  const app = createApp({
+    fetchBoard: async () => ({ ...hillsdale, STATIONMSGS: [pvAlert] }),
+    now: clock.now,
+    stations,
+  });
+  const res = await app.handle("/api/my-trains?from=HD&to=HB");
+  assert.deepEqual(res.body.alerts.map((a) => a.id), ["9"]);
+});
+
+test("each fresh board is handed to the alert log, and reused boards are not", async () => {
+  const logged = [];
+  const njt = fakeNJT();
+  const clock = fakeClock();
+  const app = createApp({ fetchBoard: njt.fetchBoard, now: clock.now, stations, onBoard: (s) => logged.push(s) });
+  await app.handle("/api/my-trains?from=HD&to=HB");
+  await app.handle("/api/my-trains?from=HD&to=HB"); // reused, not logged again
+  assert.deepEqual(logged, ["HD"]);
+});
+
+test("a broken alert log never breaks the answer", async () => {
+  const njt = fakeNJT();
+  const app = createApp({
+    fetchBoard: njt.fetchBoard, now: fakeClock().now, stations,
+    onBoard: () => { throw new Error("disk full"); },
+  });
+  assert.equal((await app.handle("/api/my-trains?from=HD&to=HB")).status, 200);
+});
+
 test("the app can get the station list for its dropdowns", async () => {
   const { njt, app } = setup();
   const res = await app.handle("/api/stations");

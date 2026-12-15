@@ -79,6 +79,12 @@ export function trackText(track) {
   return value && value.toLowerCase() !== "single" ? `Track ${value}` : "";
 }
 
+// NJ Transit's alert time "12/14/2026 8:21:24 AM" -> "Posted 8:21 AM".
+export function postedText(posted) {
+  const m = /^\d+\/\d+\/\d{4} (\d+):(\d+):\d+ (AM|PM)$/.exec(posted ?? "");
+  return m ? `Posted ${Number(m[1])}:${m[2]} ${m[3]}` : "";
+}
+
 // "Updated 20 sec ago", and whether it's over 1 minute old.
 export function ageText(fetchedAt, now = Date.now()) {
   const ageMs = Math.max(0, now - Date.parse(fetchedAt));

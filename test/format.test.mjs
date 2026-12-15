@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { departureStatus, arrivalStatus, ageText, trackText } from "../public/format.mjs";
+import { departureStatus, arrivalStatus, ageText, trackText, postedText } from "../public/format.mjs";
 
 const at = (time) => `14-Dec-2026 ${time}`;
 
@@ -108,4 +108,10 @@ test("track shows when it's useful, and hides 'Single' or a blank", () => {
   assert.equal(trackText("Single"), ""); // real: Hillsdale, one platform
   assert.equal(trackText(""), ""); // not posted yet
   assert.equal(trackText(undefined), "");
+});
+
+test("an alert's posted time reads as a clock time", () => {
+  assert.equal(postedText("12/14/2026 8:21:24 AM"), "Posted 8:21 AM"); // real, from Penn Station
+  assert.equal(postedText("12/14/2026 12:05:00 PM"), "Posted 12:05 PM");
+  assert.equal(postedText("garbled"), "");
 });
