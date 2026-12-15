@@ -1,0 +1,158 @@
+// Tests for src/server.mjs: what the app gets back when it asks for a trip.
+// Uses a fake NJ Transit and a fake clock, so no real API calls are made.
+// Run: node --test
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createApp } from "../src/server.mjs";
+
+const hillsdale = JSON.parse(
+  readFileSync(new URL("./fixtures/hillsdale-board-2026-12-14.json", import.meta.url), "utf8"),
+);
+const hoboken = { STATION_2CHAR: "HB", ITEMS: [] };
+
+// A fake NJ Transit that counts calls and can be told to fail.
+function fakeNJT() {
+  const njt = {
+    calls: [],
+    down: false,
+    async fetchBoard(station) {
+      njt.calls.push(station);
+      if (njt.down) throw new Error("NJ Transit unreachable, token=secret-token-123");
+      return station === "HB" ? hoboken : hillsdale;
+    },
+  };
+  return njt;
+}
+
+// A fake clock we move forward by hand.
+function fakeClock(start = "2026-12-14T20:03:00Z") {
+  let t = Date.parse(start);
+  return { now: () => t, advance: (seconds) => (t += seconds * 1000) };
+}
+
+function setup() {
+  const njt = fakeNJT();
+  const clock = fakeClock();
+  const app = createApp({ fetchBoard: njt.fetchBoard, now: clock.now });
+  const ask = (from, to) => app.handle(`/api/my-trains?from=${from}&to=${to}`);
+  return { njt, clock, app, ask };
+}
+
+// Rule 1.
+test("asking for a trip returns the My trains list", async () => {
+  const { ask } = setup();
+  const res = await ask("HD", "HB");
+  assert.equal(res.status, 200);
+  assert.deepEqual(
+    res.body.trains.map((t) => t.trainId),
+    ["1634", "1636"],
+  );
+});
+
+// Rule 2.
+test("the answer says when the data was fetched from NJ Transit", async () => {
+  const { ask } = setup();
+  const res = await ask("HD", "HB");
+  assert.equal(res.body.fetchedAt, "2026-12-14T20:03:00.000Z");
+});
+
+// Rule 3.
+test("it fetches the starting station's board, and flipping swaps it", async () => {
+  const { njt, ask } = setup();
+  await ask("HD", "HB");
+  await ask("HB", "HD");
+  assert.deepEqual(njt.calls, ["HD", "HB"]);
+});
+
+// Rule 4.
+test("a board fetched in the last 30 seconds is reused", async () => {
+  const { njt, clock, ask } = setup();
+  await ask("HD", "HB");
+  clock.advance(29);
+  const res = await ask("HD", "HB");
+  assert.deepEqual(njt.calls, ["HD"]); // no second call
+  assert.equal(res.body.fetchedAt, "2026-12-14T20:03:00.000Z"); // true age, not "now"
+});
+
+test("after 30 seconds it fetches a fresh board", async () => {
+  const { njt, clock, ask } = setup();
+  await ask("HD", "HB");
+  clock.advance(31);
+  const res = await ask("HD", "HB");
+  assert.deepEqual(njt.calls, ["HD", "HD"]);
+  assert.equal(res.body.fetchedAt, "2026-12-14T20:03:31.000Z");
+});
+
+// Rule 5.
+test("if NJ Transit fails, it returns the last board with its real age and a note", async () => {
+  const { njt, clock, ask } = setup();
+  await ask("HD", "HB");
+  clock.advance(120);
+  njt.down = true;
+  const res = await ask("HD", "HB");
+  assert.equal(res.status, 200);
+  assert.equal(res.body.trains.length, 2);
+  assert.equal(res.body.fetchedAt, "2026-12-14T20:03:00.000Z");
+  assert.match(res.body.notice, /couldn't refresh/i);
+});
+
+test("if NJ Transit fails and there's no earlier board, it returns a clear error", async () => {
+  const { njt, ask } = setup();
+  njt.down = true;
+  const res = await ask("HD", "HB");
+  assert.equal(res.status, 502);
+  assert.match(res.body.error, /NJ Transit/);
+});
+
+test("after a failure, it waits 30 seconds before calling NJ Transit again", async () => {
+  const { njt, clock, ask } = setup();
+  await ask("HD", "HB");
+  clock.advance(31);
+  njt.down = true;
+  await ask("HD", "HB"); // fails, falls back
+  clock.advance(10);
+  const res = await ask("HD", "HB");
+  assert.deepEqual(njt.calls, ["HD", "HD"]); // no third call
+  assert.match(res.body.notice, /couldn't refresh/i);
+  njt.down = false;
+  clock.advance(21);
+  await ask("HD", "HB");
+  assert.deepEqual(njt.calls, ["HD", "HD", "HD"]); // tries again after 30 seconds
+});
+
+test("a board for the wrong station is treated as a failed fetch, not kept", async () => {
+  const clock = fakeClock();
+  const app = createApp({ fetchBoard: async () => hoboken, now: clock.now }); // always Hoboken's
+  const res = await app.handle("/api/my-trains?from=HD&to=HB");
+  assert.equal(res.status, 502);
+});
+
+// Rule 6.
+test("a missing or invalid station gets a clear error", async () => {
+  const { njt, app, ask } = setup();
+  for (const res of [
+    await app.handle("/api/my-trains?to=HB"), // no starting station
+    await app.handle("/api/my-trains?from=HD"), // no destination
+    await ask("hillsdale", "HB"), // not a 2-character code
+    await ask("HD", "HD"), // same station twice
+  ]) {
+    assert.equal(res.status, 400);
+    assert.ok(res.body.error);
+  }
+  assert.deepEqual(njt.calls, []); // bad requests never reach NJ Transit
+});
+
+test("an unknown address gets not found", async () => {
+  const { app } = setup();
+  assert.equal((await app.handle("/api/nope")).status, 404);
+});
+
+// Rule 7.
+test("nothing sent back contains the login or token, even in errors", async () => {
+  const { njt, ask } = setup();
+  njt.down = true;
+  const res = await ask("HD", "HB");
+  assert.doesNotMatch(JSON.stringify(res.body), /secret-token-123/);
+});

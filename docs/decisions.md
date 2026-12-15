@@ -43,3 +43,10 @@ Short records of real choices: what we picked, what else we considered, and why.
 **Chose:** The list is built from the board of the station you're leaving from, and refuses any other board. Trains are sorted by scheduled departure. A missing delay is shown as unknown, never as on time.
 **Alternatives:** Use one board for both directions; sort by estimated departure; treat a missing delay as zero.
 **Why:** A board's times, track, and delay are for its own station, so Hillsdale's board can't answer a trip from Hoboken, and quietly trying would show wrong times. Pascack Valley trains can't pass each other, so scheduled order is also actual order, and it doesn't reshuffle as estimates change. That holds for this line only: lines with expresses and locals can have one pass the other, so revisit the sort before adding them. Filling in zero would present our guess as NJ Transit's data.
+
+## 8. The server reuses boards and falls back to the last good one (2026-12-14)
+
+**Chose:** Reuse a station's board for 30 seconds. If NJ Transit fails or sends a board for the wrong station, send the last good board with its real fetch time and a "couldn't refresh" notice, and wait 30 seconds before trying again. The server reports when the data was fetched; the app decides when to show the "may not be real time" notice. No maximum age on the fallback board for now.
+**Alternatives:** Call NJ Transit on every request; show an error whenever a refresh fails; have the server judge staleness.
+**Why:** Reuse and the wait after a failure cap calls at about 2 a minute per station, which protects the daily limits, including the 10 logins. An older board with an honest age is more useful than an empty screen, and the age notice tells the rider not to trust it blindly. Keeping the staleness rule in the app means one place decides what the rider sees.
+**Known gap:** If NJ Transit keeps rejecting fresh tokens, each retry still costs a login. The 30-second wait slows this down but doesn't stop it. Add a login guard in `src/njt.mjs` before others use the app.
