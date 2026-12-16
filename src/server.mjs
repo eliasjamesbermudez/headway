@@ -231,6 +231,8 @@ const PAGES = {
   "/app.mjs": ["app.mjs", "text/javascript"],
   "/format.mjs": ["format.mjs", "text/javascript"],
   "/ride.mjs": ["ride.mjs", "text/javascript"],
+  "/favorites.mjs": ["favorites.mjs", "text/javascript"],
+  "/home.mjs": ["home.mjs", "text/javascript"],
 };
 async function sendPage(req, res) {
   const page = PAGES[new URL(req.url, "http://localhost").pathname];

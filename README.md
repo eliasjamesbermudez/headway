@@ -12,6 +12,7 @@ NJ Transit's app is built around trip planning. For a daily commute I want three
 
 ## What it does
 
+- **Home:** your favorite NJ Transit trips and PATH stations at a glance. Star any trip or station to add it.
 - **My trains:** the next four NJ Transit trains for your trip. A late train shows the scheduled time struck through, with the time adjusted for NJ Transit's reported delay beside it. One tap flips direction.
 - **My ride:** tap "I'm on this one" to follow a train: every stop, which have passed, and when it reaches yours.
 - **PATH:** live departures from any PATH station, grouped by direction and destination.

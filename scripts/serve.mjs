@@ -2,7 +2,8 @@
 //
 // On this computer only:
 //   node --env-file=.env scripts/serve.mjs
-//   then open http://localhost:3000/?from=HD&to=HB
+//   then open http://localhost:3000/?from=HD&to=HB (on a phone with no favorites,
+//   the link's trip becomes the first one)
 //
 // For your phone, over Tailscale (your own private network, see decision 10):
 //   caffeinate -s node --env-file=.env scripts/serve.mjs --tailscale
