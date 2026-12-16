@@ -107,3 +107,20 @@ export function ageText(fetchedAt, now = Date.now()) {
   const text = seconds < 60 ? `Updated ${seconds} sec ago` : `Updated ${Math.floor(seconds / 60)} min ago`;
   return { text, stale: ageMs > STALE_MS };
 }
+
+// At night, say when NJ Transit lists no later trains for the trip.
+// Says "listed", not "last train": that's their data, not our inference.
+const NIGHT_STARTS = 20; // 8 PM Eastern
+const NIGHT_ENDS = 5; // 5 AM Eastern, before the first morning train
+
+// The note for the My trains list at night, or null. `trainCount` is how many
+// trains the list shows; `noLaterTrains` comes from the server, which knows
+// whether the board was cut off. `now` is the real time (ms).
+export function nightText({ trainCount, noLaterTrains }, now = Date.now()) {
+  const hour = new Date(easternValue(now)).getUTCHours();
+  const night = hour >= NIGHT_STARTS || hour < NIGHT_ENDS;
+  if (!night || noLaterTrains !== true) return null;
+  return trainCount === 0
+    ? "No more trains on this trip tonight. Check back in the morning."
+    : "No later trains listed tonight. Check back in the morning.";
+}

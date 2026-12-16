@@ -1,7 +1,7 @@
 // The "My trains" and "My ride" screens. Asks our server and draws the answer.
 // Display rules live in format.mjs and ride.mjs, which have tests; this file only draws.
 
-import { departureStatus, arrivalStatus, ageText, trackText, postedText } from "./format.mjs";
+import { departureStatus, arrivalStatus, ageText, trackText, postedText, nightText } from "./format.mjs";
 import { keepPin, arrivalText } from "./ride.mjs";
 
 const REFRESH_MS = 30 * 1000;
@@ -138,12 +138,14 @@ function draw() {
   for (const alert of current.alerts ?? []) app.append(drawAlert(alert));
   if (problem) app.append(el("div", "notice", problem));
 
+  const night = nightText({ trainCount: current.trains.length, noLaterTrains: current.noLaterTrains });
   if (current.trains.length === 0) {
-    app.append(el("p", "empty", "No upcoming trains between these stations. Check that both are on the same line."));
+    app.append(el("p", "empty", night ?? "No upcoming trains between these stations. Check that both are on the same line."));
   } else {
     const list = el("ol");
     for (const train of current.trains) list.append(drawTrain(train, current.toName));
     app.append(list);
+    if (night) app.append(el("p", "night", night));
   }
   app.append(changeTripLink());
 }

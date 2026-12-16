@@ -240,6 +240,62 @@ test("the web server sends the screen's files and nothing else from disk", async
   }
 });
 
+// No more trains tonight: the server says whether later trains are listed.
+test("says no later trains are listed when the board isn't cut off and all trip trains are shown", async () => {
+  const { ask } = setup();
+  assert.equal((await ask("HD", "HB")).body.noLaterTrains, true); // 6-train board, 2 for the trip
+});
+
+test("a board cut off at 19 trains never says no later trains", async () => {
+  const other = hillsdale.ITEMS.find((t) => t.STOPS.every((s) => s.STATION_2CHAR !== "HB")) ?? {
+    ...hillsdale.ITEMS[0], TRAIN_ID: "X", STOPS: [],
+  };
+  const full = { ...hillsdale, ITEMS: [...hillsdale.ITEMS, ...Array.from({ length: 13 }, () => other)] };
+  assert.equal(full.ITEMS.length, 19);
+  const app = createApp({ fetchBoard: async () => full, now: fakeClock().now, stations });
+  const res = await app.handle("/api/my-trains?from=HD&to=HB");
+  assert.equal(res.body.trains.length, 2);
+  assert.equal(res.body.noLaterTrains, false);
+});
+
+test("more trip trains than fit on screen never says no later trains", async () => {
+  const trip = hillsdale.ITEMS.find((t) => t.TRAIN_ID === "1634");
+  const many = {
+    ...hillsdale,
+    ITEMS: ["1", "2", "3", "4", "5"].map((n, i) => ({
+      ...trip, TRAIN_ID: n, SCHED_DEP_DATE: `14-Dec-2026 10:0${i}:00 PM`,
+    })),
+  };
+  const app = createApp({ fetchBoard: async () => many, now: fakeClock().now, stations });
+  const res = await app.handle("/api/my-trains?from=HD&to=HB");
+  assert.equal(res.body.trains.length, 4);
+  assert.equal(res.body.noLaterTrains, false);
+});
+
+test("a board with no train list never says no later trains", async () => {
+  const app = createApp({ fetchBoard: async () => ({ STATION_2CHAR: "HD" }), now: fakeClock().now, stations });
+  const res = await app.handle("/api/my-trains?from=HD&to=HB");
+  assert.equal(res.body.trains.length, 0);
+  assert.equal(res.body.noLaterTrains, false);
+});
+
+test("a morning train on the list never says no later trains tonight", async () => {
+  // Overnight boards haven't been observed; one listing the 5:30 AM must not read as "tonight".
+  const trip = hillsdale.ITEMS.find((t) => t.TRAIN_ID === "1634");
+  const early = { ...hillsdale, ITEMS: [{ ...trip, TRAIN_ID: "1602", SCHED_DEP_DATE: "15-Dec-2026 05:30:00 AM" }] };
+  const app = createApp({ fetchBoard: async () => early, now: fakeClock().now, stations });
+  const res = await app.handle("/api/my-trains?from=HD&to=HB");
+  assert.equal(res.body.trains.length, 1);
+  assert.equal(res.body.noLaterTrains, false);
+});
+
+test("a train just after midnight still counts as tonight", async () => {
+  const { ask } = setup(); // the fixture's 1636 leaves Hillsdale at 12:29 AM
+  const res = await ask("HD", "HB");
+  assert.ok(res.body.trains.some((t) => t.trainId === "1636"));
+  assert.equal(res.body.noLaterTrains, true);
+});
+
 // Rule 7.
 test("nothing sent back contains the login or token, even in errors", async () => {
   const { njt, ask } = setup();

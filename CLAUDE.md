@@ -35,7 +35,7 @@ Not in v1: buses, other lines, accounts, maps, notifications, ticketing.
 
 - Secaucus transfers to and from NY Penn, including "will I make my connection?" Keep route and ride logic able to hold more than one train leg, but don't build it yet.
 - "Leave by" time, from a one-time "minutes to my station" setting.
-- First train tomorrow: when the list is empty after the last train, say so and show the next morning's first train (from `getStationSchedule`), instead of the "same line" hint.
+- First train tomorrow: shelved (decision 16). `getStationSchedule` covers midnight today to about 3 AM tomorrow and has no stop lists, so tomorrow's morning trains aren't available before midnight and arrival times never are. Shipped a "no more trains tonight" note instead.
 - Workflow: a hook that enforces checks (tests pass, reviewer ran) before commits, once we know which checks should be rules and which can stay habits.
 - Workflow: once there's a second project, move a generic reviewer to `~/.claude/agents/` and keep project rules in each CLAUDE.md.
 
@@ -105,4 +105,5 @@ The board lists trains by station, not by trip. Confirm a train stops at the des
 - 2026-12-14: Accuracy log built (`--log-accuracy HD-HB`, decision 14). First findings: `getTrainStopList` still had 1634 16 min after it reached Hoboken (question 1, partial); Hoboken track 14 posted 21 min before departure (question 2, one sample); a departed stop's TIME is NJ Transit's recorded time.
 - 2026-12-15: Accuracy log ran all day; findings under Open questions. EJ restarted the server once around 7 PM.
 - 2026-12-15: "My ride" done (`src/my-ride.mjs`, `public/ride.mjs`, `/api/my-ride`), 126 tests. Full stop list with the rider's stops marked; pin clears 1 hour after arrival or 12 hours after pinning. Live check found NJ Transit never marks Hoboken departed, so the last stop's arrival is inferred and labeled "Our estimate" (decision 15). v1 complete.
-- Next: EJ restarts the server to load My ride and tries it on a real train. Then first train tomorrow, or Secaucus transfers. Also check `samples/alerts.jsonl` for Pascack Valley alert tags and look into the 1607 anomaly. Build-story write-up when EJ wants it.
+- 2026-12-15: "No more trains tonight" note at night when NJ Transit lists no later trains for the trip (decision 16), 141 tests. First train tomorrow shelved: the schedule can't supply it cleanly. Review caught Hoboken's board capping at 19 trains, which would have ended service early.
+- Next: EJ restarts the server to load My ride and tries it on a real train. Then Secaucus transfers. Also check `samples/alerts.jsonl` for Pascack Valley alert tags and look into the 1607 anomaly. Build-story write-up when EJ wants it.

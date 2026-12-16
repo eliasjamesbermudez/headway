@@ -4,11 +4,12 @@
 import { servesRoute } from "./route.mjs";
 import { timeValue } from "../public/format.mjs";
 
-const SHOW = 4;
+export const SHOW = 4;
 
 // The board's times, track, and delay are for the station it was fetched at,
 // so it must be the board for `from`. Fetch Hoboken's board for the trip home.
-export function myTrains(board, from, to) {
+// `limit` is how many to return; the server passes Infinity to count them all.
+export function myTrains(board, from, to, limit = SHOW) {
   if (board.STATION_2CHAR !== from) {
     throw new Error(`Wrong board: board is for ${board.STATION_2CHAR}, trip starts at ${from}`);
   }
@@ -17,7 +18,7 @@ export function myTrains(board, from, to) {
     .filter((train) => train.STOPS[fromIndex(train, from)].DEPARTED !== "YES")
     // Scheduled order, not estimated: trains on this line can't pass each other.
     .sort((a, b) => timeValue(a.SCHED_DEP_DATE) - timeValue(b.SCHED_DEP_DATE))
-    .slice(0, SHOW)
+    .slice(0, limit)
     .map((train) => {
       const end = destinationStop(train, from, to);
       // In NJ Transit's stop list, TIME looks like the estimated arrival and

@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { departureStatus, arrivalStatus, ageText, trackText, postedText } from "../public/format.mjs";
+import { departureStatus, arrivalStatus, ageText, trackText, postedText, nightText } from "../public/format.mjs";
 
 const at = (time) => `14-Dec-2026 ${time}`;
 
@@ -114,4 +114,59 @@ test("an alert's posted time reads as a clock time", () => {
   assert.equal(postedText("12/14/2026 8:21:24 AM"), "Posted 8:21 AM"); // real, from Penn Station
   assert.equal(postedText("12/14/2026 12:05:00 PM"), "Posted 12:05 PM");
   assert.equal(postedText("garbled"), "");
+});
+
+// No more trains tonight. December is Eastern Standard Time, UTC-5.
+const eastern = (iso) => Date.parse(iso); // written as UTC below, Eastern in comments
+// A list of n trains that NJ Transit says are the last listed tonight.
+const last = (n) => ({ trainCount: n, noLaterTrains: true });
+const LATER = "No later trains listed tonight. Check back in the morning.";
+const OVER = "No more trains on this trip tonight. Check back in the morning.";
+
+test("at night, a short list gets a note that no later trains are listed", () => {
+  const at1115pm = eastern("2026-12-16T04:15:00Z");
+  assert.equal(nightText(last(1), at1115pm), LATER);
+  assert.equal(nightText(last(3), at1115pm), LATER);
+});
+
+test("at night, no note when NJ Transit lists later trains", () => {
+  assert.equal(nightText({ trainCount: 4, noLaterTrains: false }, eastern("2026-12-16T04:15:00Z")), null);
+});
+
+test("at night, four trains that are the last listed still get the note", () => {
+  assert.equal(nightText(last(4), eastern("2026-12-16T04:15:00Z")), LATER);
+});
+
+test("at night, a cut-off board gets no note, even with an empty list", () => {
+  // Hoboken's board fills up at 19 trains, so a missing train may just be past the cutoff.
+  const at9pm = eastern("2026-12-16T02:00:00Z");
+  assert.equal(nightText({ trainCount: 1, noLaterTrains: false }, at9pm), null);
+  assert.equal(nightText({ trainCount: 0, noLaterTrains: false }, at9pm), null);
+});
+
+test("at night, an empty list says service is over for the night", () => {
+  assert.equal(nightText(last(0), eastern("2026-12-16T04:15:00Z")), OVER);
+});
+
+test("night starts at 8 PM", () => {
+  assert.equal(nightText(last(1), eastern("2026-12-16T00:59:00Z")), null); // 7:59 PM
+  assert.equal(nightText(last(1), eastern("2026-12-16T01:00:00Z")), LATER); // 8:00 PM
+});
+
+test("night lasts past midnight and ends at 5 AM", () => {
+  assert.equal(nightText(last(0), eastern("2026-12-16T06:30:00Z")), OVER); // 1:30 AM
+  assert.equal(nightText(last(0), eastern("2026-12-16T09:59:00Z")), OVER); // 4:59 AM
+  assert.equal(nightText(last(0), eastern("2026-12-16T10:00:00Z")), null); // 5:00 AM
+});
+
+test("in the daytime, nothing changes: no note, and an empty list keeps the setup message", () => {
+  const noon = eastern("2026-12-15T17:00:00Z");
+  assert.equal(nightText(last(0), noon), null);
+  assert.equal(nightText(last(2), noon), null);
+});
+
+test("night follows Eastern clock time in summer too", () => {
+  // July is Eastern Daylight Time, UTC-4: 00:30 UTC is 8:30 PM.
+  assert.equal(nightText(last(1), eastern("2027-07-15T00:30:00Z")), LATER);
+  assert.equal(nightText(last(1), eastern("2027-07-14T23:30:00Z")), null); // 7:30 PM
 });

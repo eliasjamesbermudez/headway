@@ -3,12 +3,16 @@
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { myTrains } from "./my-trains.mjs";
+import { myTrains, SHOW } from "./my-trains.mjs";
+import { timeValue } from "../public/format.mjs";
 import { routeAlerts } from "./alerts.mjs";
 import { myRide, TripError } from "./my-ride.mjs";
 
 const STATION_CODE = /^[A-Z0-9]{2}$/; // NJ Transit's 2-character codes, like HD
 const TRAIN_NUMBER = /^[A-Za-z0-9]{1,6}$/; // like 1634; never pass anything else on
+const MORNING_STARTS = 3; // 3 AM to noon Eastern counts as morning
+const MORNING_ENDS = 12;
+const BOARD_MAX = 19; // NJ Transit's board stops at 19 trains (Hoboken fills it)
 const REUSE_MS = 30 * 1000;
 
 // The request handler: all the rules, no networking.
@@ -65,13 +69,15 @@ export function createApp({
     const result = await getBoard(from);
     if (!result) return reply(502, { error: "Couldn't reach NJ Transit. Try again in a minute." });
     const board = result.value;
+    const upcoming = myTrains(board, from, to, Infinity);
     return reply(200, {
       from,
       to,
       fromName: board.STATIONNAME ?? from,
       toName: stationName(board, to),
       fetchedAt: new Date(result.fetchedAt).toISOString(),
-      trains: myTrains(board, from, to),
+      trains: upcoming.slice(0, SHOW),
+      noLaterTrains: noLaterTrains(board, upcoming),
       alerts: routeAlerts(board, from, to, now()),
       ...(result.notice && { notice: result.notice }),
     });
@@ -157,6 +163,19 @@ function reuse({ fetch, check, onFresh = () => {}, what, now }) {
       return fallback(last);
     }
   };
+}
+
+// True only if NJ Transit lists no later trains for the trip tonight: the board
+// came back with a train list that wasn't cut off at 19, every trip train on it
+// is on screen, and none of them is a morning train (we haven't seen the board
+// between 1 and 5 AM, so a morning train on it must not read as "tonight").
+function noLaterTrains(board, upcoming) {
+  if (!Array.isArray(board.ITEMS) || board.ITEMS.length >= BOARD_MAX) return false;
+  if (upcoming.length > SHOW) return false;
+  return upcoming.every((train) => {
+    const hour = new Date(timeValue(train.departs.scheduled)).getUTCHours();
+    return hour < MORNING_STARTS || hour >= MORNING_ENDS;
+  });
 }
 
 // A station's name, from any stop list on the board that includes it.
