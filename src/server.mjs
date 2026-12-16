@@ -7,6 +7,7 @@ import { myTrains, SHOW } from "./my-trains.mjs";
 import { timeValue } from "../public/format.mjs";
 import { routeAlerts } from "./alerts.mjs";
 import { myRide, TripError } from "./my-ride.mjs";
+import { pathBoard } from "./path.mjs";
 
 const STATION_CODE = /^[A-Z0-9]{2}$/; // NJ Transit's 2-character codes, like HD
 const TRAIN_NUMBER = /^[A-Za-z0-9]{1,6}$/; // like 1634; never pass anything else on
@@ -16,18 +17,22 @@ const BOARD_MAX = 19; // NJ Transit's board stops at 19 trains (Hoboken fills it
 const REUSE_MS = 30 * 1000;
 
 // The request handler: all the rules, no networking.
-// `fetchBoard`, `fetchStopList`, `now`, and `stations` are passed in so tests can use fakes.
-// `stations` is [{ code, name }], from src/stations.mjs.
+// `fetchBoard`, `fetchStopList`, `fetchPath`, `now`, and the station lists are passed
+// in so tests can use fakes. `stations` is NJ Transit's [{ code, name }], from
+// src/stations.mjs; `pathStations` is PATH's, from data/path-stations.json.
 // `onBoard(station, board)` is called for each fresh board, for logging.
 export function createApp({
   fetchBoard,
   fetchStopList = async () => { throw new Error("no fetchStopList given"); },
+  fetchPath = async () => { throw new Error("no fetchPath given"); },
   now = Date.now,
   stations = [],
+  pathStations = [],
   onBoard = () => {},
 }) {
   if (!stations.length) throw new Error("createApp needs the station list (see src/stations.mjs)");
   const known = new Set(stations.map((s) => s.code));
+  const pathNames = new Map(pathStations.map((s) => [s.code, s.name]));
 
   // Only keep an answer that is really for what we asked (an unknown code or a
   // partial response could come back as something else).
@@ -42,6 +47,7 @@ export function createApp({
       }
     },
     what: "board",
+    source: "NJ Transit",
     now,
   });
   const getStopList = reuse({
@@ -50,8 +56,29 @@ export function createApp({
     check: (train, list) =>
       (list && (list.STOPS === null || list.TRAIN_ID === train)) || `got a stop list for ${list?.TRAIN_ID ?? "nothing"}`,
     what: "stop list",
+    source: "NJ Transit",
     now,
   });
+  // One feed covers every PATH station, so it's kept under a single key.
+  const getPathFeed = reuse({
+    fetch: () => fetchPath(),
+    check: (key, feed) => Array.isArray(feed?.results) || "PATH feed in an unexpected shape",
+    what: "PATH board",
+    source: "the Port Authority",
+    now,
+  });
+
+  async function pathReply(station) {
+    const result = await getPathFeed("all");
+    if (!result) return reply(502, { error: "Couldn't reach PATH's data. Try again in a minute." });
+    return reply(200, {
+      station,
+      name: pathNames.get(station),
+      fetchedAt: new Date(result.fetchedAt).toISOString(),
+      ...pathBoard(result.value, station),
+      ...(result.notice && { notice: result.notice }),
+    });
+  }
 
   // Shared checks for both trip endpoints. Returns an error reply, or null.
   function badTrip(from, to) {
@@ -115,6 +142,12 @@ export function createApp({
       const from = searchParams.get("from");
       const to = searchParams.get("to");
       if (pathname === "/api/stations") return reply(200, { stations });
+      if (pathname === "/api/path-stations") return reply(200, { stations: pathStations });
+      if (pathname === "/api/path") {
+        const station = searchParams.get("station");
+        if (!pathNames.has(station)) return reply(400, { error: "Give a PATH station, like ?station=HOB" });
+        return pathReply(station);
+      }
       if (pathname === "/api/my-trains") return badTrip(from, to) ?? myTrainsReply(from, to);
       if (pathname === "/api/my-ride") {
         const train = searchParams.get("train");
@@ -133,13 +166,13 @@ export function createApp({
 // can't burn through the daily call and login limits.
 // `check(key, value)` returns true, or a reason the answer is wrong.
 // Returns { value, fetchedAt, notice? }, or null if there's nothing to show.
-function reuse({ fetch, check, onFresh = () => {}, what, now }) {
+function reuse({ fetch, check, onFresh = () => {}, what, source, now }) {
   const saved = new Map(); // key -> { value, fetchedAt }: last good answer
   const failedAt = new Map(); // key -> time of the last failed fetch
 
   function fallback(last) {
     if (!last) return null;
-    return { ...last, notice: `Couldn't refresh from NJ Transit. Showing the last ${what} we have.` };
+    return { ...last, notice: `Couldn't refresh from ${source}. Showing the last ${what} we have.` };
   }
 
   return async function get(key) {

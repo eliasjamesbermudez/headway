@@ -100,12 +100,16 @@ export function postedText(posted) {
   return m ? `Posted ${Number(m[1])}:${m[2]} ${m[3]}` : "";
 }
 
-// "Updated 20 sec ago", and whether it's over 1 minute old.
-export function ageText(fetchedAt, now = Date.now()) {
+// PATH's feed stamps each station on its own cycle, normally 20 seconds to
+// 2 minutes old when fetched, so its warning starts later (decision 17).
+export const PATH_STALE_MS = 3 * 60 * 1000;
+
+// "Updated 20 sec ago", and whether it's older than `staleMs` (1 minute by default).
+export function ageText(fetchedAt, now = Date.now(), staleMs = STALE_MS) {
   const ageMs = Math.max(0, now - Date.parse(fetchedAt));
   const seconds = Math.floor(ageMs / 1000);
   const text = seconds < 60 ? `Updated ${seconds} sec ago` : `Updated ${Math.floor(seconds / 60)} min ago`;
-  return { text, stale: ageMs > STALE_MS };
+  return { text, stale: ageMs > staleMs };
 }
 
 // At night, say when NJ Transit lists no later trains for the trip.
@@ -123,4 +127,17 @@ export function nightText({ trainCount, noLaterTrains }, now = Date.now()) {
   return trainCount === 0
     ? "No more trains on this trip tonight. Check back in the morning."
     : "No later trains listed tonight. Check back in the morning.";
+}
+
+// A PATH arrival: "8:12 PM" and "5 min", counting down from the Port Authority's
+// own timestamp plus countdown. Minutes round to the nearest, like PATH's signs.
+// A train reads "Now" until a minute past its time (it may still be at the
+// platform), then drops off: returns null.
+export function countdownText(arrival, now = Date.now()) {
+  const at = Date.parse(arrival);
+  if (!Number.isFinite(at)) return null;
+  const seconds = (at - now) / 1000;
+  if (seconds < -60) return null;
+  const minutes = Math.round(seconds / 60);
+  return { clock: clock(easternValue(at)), away: minutes < 1 ? "Now" : `${minutes} min` };
 }

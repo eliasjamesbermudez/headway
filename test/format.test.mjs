@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { departureStatus, arrivalStatus, ageText, trackText, postedText, nightText } from "../public/format.mjs";
+import { departureStatus, arrivalStatus, ageText, trackText, postedText, nightText, PATH_STALE_MS } from "../public/format.mjs";
 
 const at = (time) => `14-Dec-2026 ${time}`;
 
@@ -169,4 +169,12 @@ test("night follows Eastern clock time in summer too", () => {
   // July is Eastern Daylight Time, UTC-4: 00:30 UTC is 8:30 PM.
   assert.equal(nightText(last(1), eastern("2027-07-15T00:30:00Z")), LATER);
   assert.equal(nightText(last(1), eastern("2027-07-14T23:30:00Z")), null); // 7:30 PM
+});
+
+// PATH's warning threshold (decision 17).
+test("PATH data warns only past 3 minutes, since its feed is normally up to 2 minutes old", () => {
+  const stamp = "2026-12-16T01:00:00Z";
+  assert.equal(ageText(stamp, Date.parse("2026-12-16T01:02:00Z"), PATH_STALE_MS).stale, false);
+  assert.equal(ageText(stamp, Date.parse("2026-12-16T01:03:01Z"), PATH_STALE_MS).stale, true);
+  assert.equal(ageText(stamp, Date.parse("2026-12-16T01:02:00Z")).stale, true); // NJ Transit: still 1 minute
 });

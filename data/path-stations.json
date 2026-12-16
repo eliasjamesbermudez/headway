@@ -1,0 +1,15 @@
+[
+  { "code": "NWK", "name": "Newark" },
+  { "code": "HAR", "name": "Harrison" },
+  { "code": "JSQ", "name": "Journal Square" },
+  { "code": "GRV", "name": "Grove Street" },
+  { "code": "NEW", "name": "Newport" },
+  { "code": "EXP", "name": "Exchange Place" },
+  { "code": "HOB", "name": "Hoboken" },
+  { "code": "WTC", "name": "World Trade Center" },
+  { "code": "CHR", "name": "Christopher Street" },
+  { "code": "09S", "name": "9th Street" },
+  { "code": "14S", "name": "14th Street" },
+  { "code": "23S", "name": "23rd Street" },
+  { "code": "33S", "name": "33rd Street" }
+]

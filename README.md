@@ -1,8 +1,8 @@
 # Headway
 
-A small web app for checking NJ Transit trains on a regular commute. It opens straight to your usual trip and shows how late each train is.
+A small web app for checking NJ Transit and PATH trains on a regular commute. It opens straight to your usual trip and shows how late each train is.
 
-> Not affiliated with or endorsed by NJ Transit. Train data comes from NJ Transit's API, is shown as provided, and may not be accurate.
+> Not affiliated with or endorsed by NJ Transit or the Port Authority of New York and New Jersey. Train data comes from NJ Transit's API and the Port Authority's public PATH feed, is shown as provided, and may not be accurate.
 
 ![Tests](https://github.com/eliasjamesbermudez/headway/actions/workflows/test.yml/badge.svg)
 
@@ -12,16 +12,16 @@ NJ Transit's app is built around trip planning. For a daily commute I want three
 
 ## What it does
 
-- **My trains:** the next four trains for your trip. A late train shows the scheduled time struck through, with the time adjusted for NJ Transit's reported delay beside it. One tap flips direction.
+- **My trains:** the next four NJ Transit trains for your trip. A late train shows the scheduled time struck through, with the time adjusted for NJ Transit's reported delay beside it. One tap flips direction.
+- **My ride:** tap "I'm on this one" to follow a train: every stop, which have passed, and when it reaches yours.
+- **PATH:** live departures from any PATH station, grouped by direction and destination.
 - **Alerts:** NJ Transit's alerts for the lines that serve your trip.
-- **Data age:** shows when the data was fetched and warns when it's over a minute old.
+- **Data age:** shows how old the data is and warns when it may not be real time.
 - **Any trip with a direct train:** pick any two NJ Transit rail stations.
-
-Next up: following a train you're on, stop by stop.
 
 ## How it works
 
-A small Node.js server fetches data from NJ Transit's API and serves the web app, so your credentials stay on the server. No dependencies beyond Node.js 24.
+A small Node.js server fetches data from NJ Transit's API and the Port Authority's public PATH feed, and serves the web app, so your credentials stay on the server. No dependencies beyond Node.js 24.
 
 ## Run it
 
