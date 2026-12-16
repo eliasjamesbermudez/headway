@@ -102,6 +102,8 @@
     .card-age.stale { color: var(--warn); }
     .card-line { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 15px; }
     .card-line.muted { color: var(--muted); font-size: 14px; }
+    .card-line + .card-line { border-top: 1px solid var(--line); }
+    .card-line { padding: 7px 0; }
     .card-time { font-weight: 650; font-variant-numeric: tabular-nums; min-width: 68px; }
     .card-time .was, .card-arrive .was { font-size: 13px; margin-right: 4px; }
     .card-line .status { font-size: 14px; }
