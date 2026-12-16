@@ -3,7 +3,7 @@
 // Spec: test/accuracy.test.mjs. Runs from scripts/serve.mjs --log-accuracy.
 
 import { servesRoute } from "./route.mjs";
-import { departureStatus, timeValue } from "../public/format.mjs";
+import { departureStatus, timeValue, easternValue } from "../public/format.mjs";
 
 const STOPLIST_EVERY_MS = 5 * 60 * 1000;
 const FOLLOW_FOR_MS = 12 * 60 * 60 * 1000;
@@ -180,17 +180,3 @@ function utcValue(text) {
   return Number.isFinite(v) ? v : null;
 }
 
-// A real moment -> the same scale as timeValue (Eastern wall-clock time read as UTC),
-// so it can be compared with NJ Transit's Eastern times.
-function easternValue(ms) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York",
-      year: "numeric", month: "numeric", day: "numeric",
-      hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23",
-    })
-      .formatToParts(ms)
-      .map((p) => [p.type, Number(p.value)]),
-  );
-  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
-}

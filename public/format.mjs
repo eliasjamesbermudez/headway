@@ -24,6 +24,21 @@ export function timeValue(text) {
   return Date.UTC(p.year, p.month, p.day, hour24, p.min, p.sec);
 }
 
+// A real moment -> the same scale as timeValue (Eastern wall-clock time read as UTC),
+// so it can be compared with NJ Transit's Eastern times.
+export function easternValue(ms) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23",
+    })
+      .formatToParts(ms)
+      .map((p) => [p.type, Number(p.value)]),
+  );
+  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+}
+
 // A time value -> "9:38 PM". Reads the UTC fields because timeValue stores
 // Eastern wall-clock time as if it were UTC.
 function clock(value) {

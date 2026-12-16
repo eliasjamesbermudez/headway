@@ -58,6 +58,25 @@
       background: var(--text); color: var(--bg); }
     .change { display: block; margin: 16px auto 0; font: inherit; font-size: 14px; color: var(--muted);
       background: none; border: 0; text-decoration: underline; cursor: pointer; }
+    .pin { display: block; width: 100%; margin-top: 10px; font: inherit; font-size: 14px; padding: 8px;
+      border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
+    .done { font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--card); color: var(--text); }
+    .arrival { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px; }
+    .lead { color: var(--muted); font-size: 15px; margin-bottom: 2px; }
+    ol.stops { gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    ol.stops li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+      border: 0; border-radius: 0; border-top: 1px solid var(--line); padding: 10px 16px; }
+    ol.stops li:first-child { border-top: 0; }
+    ol.stops li.passed { color: var(--muted); }
+    ol.stops li.outside { opacity: 0.5; }
+    ol.stops li.next { font-weight: 650; box-shadow: inset 4px 0 0 var(--text); }
+    .est { color: var(--muted); font-size: 13px; font-weight: 400; }
+    .stop-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stop-time .was { font-size: 14px; margin-right: 4px; }
+    .role { margin-left: 8px; font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 6px;
+      background: var(--text); color: var(--bg); vertical-align: 1px; }
     footer { color: var(--muted); font-size: 12px; margin-top: 24px; text-align: center; }
   </style>
 </head>

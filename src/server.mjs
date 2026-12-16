@@ -5,91 +5,157 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { myTrains } from "./my-trains.mjs";
 import { routeAlerts } from "./alerts.mjs";
+import { myRide, TripError } from "./my-ride.mjs";
 
 const STATION_CODE = /^[A-Z0-9]{2}$/; // NJ Transit's 2-character codes, like HD
+const TRAIN_NUMBER = /^[A-Za-z0-9]{1,6}$/; // like 1634; never pass anything else on
 const REUSE_MS = 30 * 1000;
 
 // The request handler: all the rules, no networking.
-// `fetchBoard`, `now`, and `stations` are passed in so tests can use fakes.
+// `fetchBoard`, `fetchStopList`, `now`, and `stations` are passed in so tests can use fakes.
 // `stations` is [{ code, name }], from src/stations.mjs.
 // `onBoard(station, board)` is called for each fresh board, for logging.
-export function createApp({ fetchBoard, now = Date.now, stations = [], onBoard = () => {} }) {
+export function createApp({
+  fetchBoard,
+  fetchStopList = async () => { throw new Error("no fetchStopList given"); },
+  now = Date.now,
+  stations = [],
+  onBoard = () => {},
+}) {
   if (!stations.length) throw new Error("createApp needs the station list (see src/stations.mjs)");
   const known = new Set(stations.map((s) => s.code));
-  const boards = new Map(); // station -> { board, fetchedAt }: last good board
-  const failedAt = new Map(); // station -> time of the last failed fetch
 
-  // A board for `station`: reused if under 30 seconds old, otherwise fetched.
-  // If fetching fails, fall back to the last board we have, with a notice,
-  // and wait 30 seconds before trying NJ Transit again, so a bad stretch
-  // can't burn through the daily call and login limits.
-  async function getBoard(station) {
-    const saved = boards.get(station);
-    if (saved && now() - saved.fetchedAt < REUSE_MS) return saved;
-    if (now() - (failedAt.get(station) ?? -Infinity) < REUSE_MS) return fallback(saved);
-    try {
-      const board = await fetchBoard(station);
-      // Only keep a board that is really for this station (an unknown code or a
-      // partial response could come back as something else).
-      if (board?.STATION_2CHAR !== station) {
-        throw new Error(`got a board for ${board?.STATION_2CHAR ?? "nothing"}`);
-      }
-      const fresh = { board, fetchedAt: now() };
-      boards.set(station, fresh);
-      failedAt.delete(station);
+  // Only keep an answer that is really for what we asked (an unknown code or a
+  // partial response could come back as something else).
+  const getBoard = reuse({
+    fetch: fetchBoard,
+    check: (station, board) => board?.STATION_2CHAR === station || `got a board for ${board?.STATION_2CHAR ?? "nothing"}`,
+    onFresh: (station, board) => {
       try {
         onBoard(station, board);
       } catch (err) {
         console.error(`onBoard failed: ${err.message}`); // logging must never break a request
       }
-      return fresh;
-    } catch (err) {
-      // Details go to the server log only. The app gets a plain message,
-      // because raw errors can carry things it must never see.
-      console.error(`Board fetch failed for ${station}: ${err.message}`);
-      failedAt.set(station, now());
-      return fallback(saved);
+    },
+    what: "board",
+    now,
+  });
+  const getStopList = reuse({
+    fetch: fetchStopList,
+    // A train NJ Transit doesn't have comes back with no stops and often no train number.
+    check: (train, list) =>
+      (list && (list.STOPS === null || list.TRAIN_ID === train)) || `got a stop list for ${list?.TRAIN_ID ?? "nothing"}`,
+    what: "stop list",
+    now,
+  });
+
+  // Shared checks for both trip endpoints. Returns an error reply, or null.
+  function badTrip(from, to) {
+    if (!STATION_CODE.test(from ?? "") || !STATION_CODE.test(to ?? "")) {
+      return reply(400, { error: "Give two station codes, like ?from=HD&to=HB" });
     }
+    if (from === to) return reply(400, { error: "Starting station and destination are the same" });
+    for (const code of [from, to]) {
+      if (!known.has(code)) return reply(400, { error: `Unknown station: ${code}` });
+    }
+    return null;
   }
 
-  function fallback(saved) {
-    if (!saved) return null;
-    return { ...saved, notice: "Couldn't refresh from NJ Transit. Showing the last board we have." };
+  async function myTrainsReply(from, to) {
+    const result = await getBoard(from);
+    if (!result) return reply(502, { error: "Couldn't reach NJ Transit. Try again in a minute." });
+    const board = result.value;
+    return reply(200, {
+      from,
+      to,
+      fromName: board.STATIONNAME ?? from,
+      toName: stationName(board, to),
+      fetchedAt: new Date(result.fetchedAt).toISOString(),
+      trains: myTrains(board, from, to),
+      alerts: routeAlerts(board, from, to, now()),
+      ...(result.notice && { notice: result.notice }),
+    });
+  }
+
+  async function myRideReply(train, from, to) {
+    const result = await getStopList(train);
+    if (!result) return reply(502, { error: "Couldn't reach NJ Transit. Try again in a minute." });
+    const common = {
+      train,
+      from,
+      to,
+      fetchedAt: new Date(result.fetchedAt).toISOString(),
+      ...(result.notice && { notice: result.notice }),
+    };
+    // NJ Transit answers a train it no longer has with no stops.
+    if (!result.value.STOPS) return reply(200, { ...common, gone: true });
+    try {
+      return reply(200, { ...common, ride: myRide(result.value, from, to, now()) });
+    } catch (err) {
+      if (err instanceof TripError) return reply(400, { error: err.message });
+      throw err;
+    }
   }
 
   return {
     // The same 30-second shared board the app uses, for the accuracy log.
-    board: getBoard,
+    board: async (station) => {
+      const result = await getBoard(station);
+      return result && { board: result.value, fetchedAt: result.fetchedAt, notice: result.notice };
+    },
 
     async handle(url) {
       const { pathname, searchParams } = new URL(url, "http://localhost");
-      if (pathname === "/api/stations") return reply(200, { stations });
-      if (pathname !== "/api/my-trains") return reply(404, { error: "Not found" });
-
       const from = searchParams.get("from");
       const to = searchParams.get("to");
-      if (!STATION_CODE.test(from ?? "") || !STATION_CODE.test(to ?? "")) {
-        return reply(400, { error: "Give two station codes, like ?from=HD&to=HB" });
+      if (pathname === "/api/stations") return reply(200, { stations });
+      if (pathname === "/api/my-trains") return badTrip(from, to) ?? myTrainsReply(from, to);
+      if (pathname === "/api/my-ride") {
+        const train = searchParams.get("train");
+        if (!TRAIN_NUMBER.test(train ?? "")) return reply(400, { error: "Give a train number, like ?train=1634" });
+        return badTrip(from, to) ?? myRideReply(train, from, to);
       }
-      if (from === to) return reply(400, { error: "Starting station and destination are the same" });
-      for (const code of [from, to]) {
-        if (!known.has(code)) return reply(400, { error: `Unknown station: ${code}` });
-      }
-
-      const result = await getBoard(from);
-      if (!result) return reply(502, { error: "Couldn't reach NJ Transit. Try again in a minute." });
-
-      return reply(200, {
-        from,
-        to,
-        fromName: result.board.STATIONNAME ?? from,
-        toName: stationName(result.board, to),
-        fetchedAt: new Date(result.fetchedAt).toISOString(),
-        trains: myTrains(result.board, from, to),
-        alerts: routeAlerts(result.board, from, to, now()),
-        ...(result.notice && { notice: result.notice }),
-      });
+      return reply(404, { error: "Not found" });
     },
+  };
+}
+
+// Keeps NJ Transit answers by key (a station or a train number).
+// An answer under 30 seconds old is reused instead of fetched again.
+// If fetching fails, fall back to the last answer we have, with a notice,
+// and wait 30 seconds before trying NJ Transit again, so a bad stretch
+// can't burn through the daily call and login limits.
+// `check(key, value)` returns true, or a reason the answer is wrong.
+// Returns { value, fetchedAt, notice? }, or null if there's nothing to show.
+function reuse({ fetch, check, onFresh = () => {}, what, now }) {
+  const saved = new Map(); // key -> { value, fetchedAt }: last good answer
+  const failedAt = new Map(); // key -> time of the last failed fetch
+
+  function fallback(last) {
+    if (!last) return null;
+    return { ...last, notice: `Couldn't refresh from NJ Transit. Showing the last ${what} we have.` };
+  }
+
+  return async function get(key) {
+    const last = saved.get(key);
+    if (last && now() - last.fetchedAt < REUSE_MS) return last;
+    if (now() - (failedAt.get(key) ?? -Infinity) < REUSE_MS) return fallback(last);
+    try {
+      const value = await fetch(key);
+      const ok = check(key, value);
+      if (ok !== true) throw new Error(ok);
+      const fresh = { value, fetchedAt: now() };
+      saved.set(key, fresh);
+      failedAt.delete(key);
+      onFresh(key, value);
+      return fresh;
+    } catch (err) {
+      // Details go to the server log only. The app gets a plain message,
+      // because raw errors can carry things it must never see.
+      console.error(`${what} fetch failed for ${key}: ${err.message}`);
+      failedAt.set(key, now());
+      return fallback(last);
+    }
   };
 }
 
@@ -112,6 +178,7 @@ const PAGES = {
   "/": ["index.html", "text/html"],
   "/app.mjs": ["app.mjs", "text/javascript"],
   "/format.mjs": ["format.mjs", "text/javascript"],
+  "/ride.mjs": ["ride.mjs", "text/javascript"],
 };
 async function sendPage(req, res) {
   const page = PAGES[new URL(req.url, "http://localhost").pathname];

@@ -26,6 +26,7 @@ const host = process.argv.includes("--tailscale") ? tailscaleAddress() : "127.0.
 
 const app = createApp({
   fetchBoard: (station) => call("getTrainSchedule", { station }), // board with stop lists
+  fetchStopList: (train) => call("getTrainStopList", { train }), // one train, for My ride
   stations: savedStations(), // from data/stations.json
   onBoard: logNewAlerts,
 });

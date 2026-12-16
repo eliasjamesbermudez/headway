@@ -1,16 +1,21 @@
-// The "My trains" screen. Asks our server for the trip and draws it.
-// Display rules live in format.mjs, which has tests; this file only draws.
+// The "My trains" and "My ride" screens. Asks our server and draws the answer.
+// Display rules live in format.mjs and ride.mjs, which have tests; this file only draws.
 
 import { departureStatus, arrivalStatus, ageText, trackText, postedText } from "./format.mjs";
+import { keepPin, arrivalText } from "./ride.mjs";
 
 const REFRESH_MS = 30 * 1000;
 const ROUTE_KEY = "pascack.route"; // the usual route, saved on this phone
+const RIDE_KEY = "pascack.ride"; // the pinned train, saved on this phone
 const STATION_CODE = /^[A-Z0-9]{2}$/; // same rule as the server
 
 const app = document.getElementById("app");
 let trip = null; // the trip on screen: the usual route, or flipped
 let latest = null; // the last good answer from the server
 let problem = null; // a message to show if the last request failed
+let pin = null; // the pinned train, while on My ride
+let ride = null; // the last good My ride answer
+let rideProblem = null;
 
 // The usual route is a setting. First visit: open /?from=HD&to=HB once,
 // or fill in the form, and it's saved on this phone.
@@ -38,7 +43,13 @@ function saveRoute(from, to) {
   return true;
 }
 
-async function refresh() {
+function refresh() {
+  if (pin && !keepPin(pin, Date.now())) return endRide(); // aged out with the screen open
+  if (pin) return refreshRide();
+  if (trip) return refreshTrains();
+}
+
+async function refreshTrains() {
   const asked = trip;
   try {
     const res = await fetch(`/api/my-trains?from=${asked.from}&to=${asked.to}`);
@@ -86,7 +97,10 @@ function drawTrain(train, toName) {
   arrives.append(timeWithStrike(arr, ""));
   sub.append(arrives);
 
-  li.append(top, sub);
+  const board = el("button", "pin", "I'm on this one");
+  board.onclick = () => startRide(train.trainId);
+
+  li.append(top, sub, board);
   return li;
 }
 
@@ -200,7 +214,119 @@ function stationPicker(labelText, stations, selected) {
   return { label, select };
 }
 
+// ---- My ride ----
+
+function savedPin() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RIDE_KEY));
+    if (keepPin(saved, Date.now())) return saved;
+  } catch {}
+  localStorage.removeItem(RIDE_KEY); // damaged, or old enough to forget
+  return null;
+}
+
+// Pin a train for the trip on screen (usual or flipped).
+function startRide(trainId) {
+  pin = { legs: [{ trainId, from: trip.from, to: trip.to }], pinnedAt: Date.now() };
+  localStorage.setItem(RIDE_KEY, JSON.stringify(pin));
+  ride = null;
+  rideProblem = null;
+  drawRide();
+  refreshRide();
+}
+
+function endRide() {
+  localStorage.removeItem(RIDE_KEY);
+  pin = null;
+  ride = null;
+  start();
+}
+
+async function refreshRide() {
+  const asked = pin;
+  const { trainId, from, to } = asked.legs[0]; // one leg for now
+  try {
+    const res = await fetch(`/api/my-ride?train=${encodeURIComponent(trainId)}&from=${from}&to=${to}`);
+    const body = await res.json();
+    if (asked !== pin) return; // Done was tapped while waiting
+    if (!res.ok) throw new Error(body.error ?? "Something went wrong");
+    ride = body;
+    rideProblem = null;
+    // Remember when we first saw the arrival, so the pin clears an hour later.
+    if (body.ride?.arrival.arrived && !pin.arrivedAt) {
+      pin.arrivedAt = Date.now();
+      localStorage.setItem(RIDE_KEY, JSON.stringify(pin));
+    }
+  } catch (err) {
+    if (asked !== pin) return;
+    rideProblem = err instanceof TypeError ? "Can't reach the server." : err.message;
+  }
+  drawRide();
+}
+
+function drawRide() {
+  app.replaceChildren();
+  const header = el("header");
+  header.append(el("h1", "", `Train ${pin.legs[0].trainId}`));
+  const done = el("button", "done", "Done");
+  done.onclick = endRide;
+  header.append(done);
+  app.append(header);
+
+  if (!ride) {
+    app.append(el("p", "", rideProblem ?? "Loading…"));
+    return;
+  }
+
+  const age = ageText(ride.fetchedAt);
+  const ageLine = el("p", "", age.text);
+  ageLine.id = "age";
+  app.append(ageLine);
+  if (age.stale) app.append(el("div", "notice", "This data may not be real time."));
+  if (ride.notice) app.append(el("div", "notice", ride.notice));
+  if (rideProblem) app.append(el("div", "notice", rideProblem));
+
+  if (ride.gone) {
+    app.append(el("p", "empty", "NJ Transit no longer has this train. Tap Done to go back."));
+    return;
+  }
+
+  const top = arrivalText(ride.ride.arrival);
+  const arrival = el("div", "arrival");
+  arrival.append(el("div", "lead", top.lead));
+  const line = el("div", "row");
+  line.append(timeWithStrike(top, "time"));
+  if (top.label) line.append(el("span", `status ${top.label.endsWith("late") ? "late" : ""}`, top.label));
+  arrival.append(line);
+  app.append(arrival);
+
+  const list = el("ol", "stops");
+  for (const stop of ride.ride.stops) list.append(drawStop(stop, ride.ride.next));
+  app.append(list);
+}
+
+// One stop: passed ones greyed with NJ Transit's recorded time, the next one
+// highlighted, stops outside my trip dimmed, my two stops labeled.
+function drawStop(stop, next) {
+  const classes = [stop.passed && "passed", stop.code === next && "next", !stop.inTrip && "outside"];
+  const li = el("li", classes.filter(Boolean).join(" "));
+  const name = el("span", "stop-name", stop.name);
+  if (stop.role) name.append(el("span", "role", stop.role === "board" ? "Board" : "Get off"));
+  const status = arrivalStatus({ estimated: stop.time, scheduledDeparture: stop.scheduledDeparture });
+  // A recorded time has nothing to strike through; an inferred one is labeled ours.
+  const shown = stop.passed ? { ...status, was: null } : status;
+  const time = timeWithStrike(shown, "stop-time");
+  if (stop.inferred) time.prepend(el("span", "est", "est. "));
+  li.append(name, time);
+  return li;
+}
+
 function start() {
+  pin = savedPin();
+  if (pin) {
+    drawRide();
+    return refreshRide();
+  }
   trip = usualRoute();
   if (!trip) return drawSetup();
   draw();
@@ -208,8 +334,10 @@ function start() {
 }
 
 start();
-setInterval(() => trip && refresh(), REFRESH_MS);
-setInterval(() => latest && trip && draw(), 5 * 1000); // keep "Updated X sec ago" current
+setInterval(refresh, REFRESH_MS);
+setInterval(() => (pin ? ride && drawRide() : latest && trip && draw()), 5 * 1000); // keep "Updated X sec ago" current
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && trip) refresh(); // fresh data on return
+  if (document.visibilityState !== "visible") return;
+  if (pin && !keepPin(pin, Date.now())) return endRide(); // the pin aged out while away
+  refresh(); // fresh data on return
 });
